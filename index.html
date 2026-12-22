@@ -25,6 +25,7 @@
       --warn-bg: #fffbeb;
       --radius: 16px;
       --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      --ring: 0 0 0 3px rgba(29, 78, 216, 0.18);
     }
 
     * { box-sizing: border-box; }
@@ -39,9 +40,9 @@
     }
 
     .app {
-      max-width: 940px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: clamp(14px, 3vw, 32px);
+      padding: clamp(16px, 3vw, 32px);
     }
 
     .topbar {
@@ -49,18 +50,18 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
       letter-spacing: -0.025em;
     }
 
     .brand p {
-      margin: 3px 0 0;
+      margin: 4px 0 0;
       color: var(--muted);
       font-size: 0.92rem;
     }
@@ -109,6 +110,10 @@
     }
 
     .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:focus-visible, .seg button:focus-visible, .opt:focus-visible, .q-chip:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+    }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn.primary {
@@ -140,48 +145,74 @@
       margin-bottom: 16px;
     }
 
+    /* Tata letak modern:
+       Baris 1: First Name & Last Name sejajar
+       Baris 2: Kategori Soal & Mode Timer sejajar di bawah
+       Baris 3: Durasi / Soal sejajar dengan grid */
     .setup-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      grid-column: span 6;
+      min-width: 0;
+    }
+
+    @media (max-width: 640px) {
+      .field { grid-column: span 12; }
     }
 
     .field label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .field input, .field select {
       width: 100%;
-      padding: 11px 13px;
+      min-height: 44px;
+      padding: 10px 13px;
       border-radius: 11px;
       border: 1.5px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-size: 0.95rem;
       outline: none;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
 
     .field input:focus, .field select:focus {
       border-color: var(--primary);
       background: #fff;
+      box-shadow: var(--ring);
+    }
+
+    .setup-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
       margin-bottom: 14px;
     }
 
     @media (max-width: 640px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .stat {
@@ -203,6 +234,7 @@
       font-size: 1.25rem;
       font-weight: 800;
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
     .stat.timer-alert {
@@ -253,7 +285,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px 16px;
+      padding: 24px 18px;
       margin-bottom: 18px;
     }
 
@@ -279,7 +311,7 @@
     }
 
     @media (min-width: 640px) {
-      .options { grid-template-columns: repeat(2, 1fr); }
+      .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .opt {
@@ -366,6 +398,7 @@
       font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
 
     .q-chip:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -507,15 +540,16 @@
 
     <section class="panel" id="setupPanel">
       <div class="setup-grid">
-        <div class="field">
+        <div class="field field--name">
           <label for="firstName" id="lblFirst"></label>
           <input type="text" id="firstName" placeholder="Budi / Alex" oninput="handleNameInput()" />
         </div>
-        <div class="field">
+        <div class="field field--name">
           <label for="lastName" id="lblLast"></label>
           <input type="text" id="lastName" placeholder="Santoso / Chen" oninput="handleNameInput()" />
         </div>
-        <div class="field">
+
+        <div class="field field--category">
           <label for="categorySelect" id="lblCategory"></label>
           <select id="categorySelect" onchange="handleCategoryChange()">
             <option value="vocab" id="optVocab"></option>
@@ -523,14 +557,15 @@
             <option value="poem" id="optPoem"></option>
           </select>
         </div>
-        <div class="field">
+        <div class="field field--timer">
           <label for="timerMode" id="lblTimerMode"></label>
           <select id="timerMode" onchange="handleTimerModeChange()">
             <option value="off" id="optOff"></option>
             <option value="on" id="optOn"></option>
           </select>
         </div>
-        <div class="field">
+
+        <div class="field field--duration">
           <label for="secPerQ" id="lblSecPerQ"></label>
           <select id="secPerQ">
             <option value="10">10s</option>
@@ -540,7 +575,8 @@
           </select>
         </div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+
+      <div class="setup-footer">
         <small id="timerNote" style="color:var(--muted);"></small>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn warn" id="btnStopTimer" onclick="stopTimerSession()" style="display:none;"></button>
@@ -1051,10 +1087,8 @@
       const timerMode = document.getElementById("timerMode").value;
       const isTimerActive = timerMode === "on" && state.sessionStarted && state.timerRunning && !state.completed && !isQuizLocked();
 
-      // Tombol Mulai tidak bisa diklik jika nama belum lengkap atau timer sedang aktif berjalan
       btnStart.disabled = !hasValidName() || isTimerActive;
 
-      // Tombol Berhenti muncul/aktif jika pakai timer waktu dan sesi sedang berjalan
       if (timerMode === "on" && state.sessionStarted && !state.completed) {
         btnStop.style.display = "inline-block";
         btnStop.disabled = !state.timerRunning;
