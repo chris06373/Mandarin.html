@@ -145,10 +145,6 @@
       margin-bottom: 16px;
     }
 
-    /* Tata letak modern:
-       Baris 1: First Name & Last Name sejajar
-       Baris 2: Kategori Soal & Mode Timer sejajar di bawah
-       Baris 3: Durasi / Soal sejajar dengan grid */
     .setup-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -636,10 +632,11 @@
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Otomatis Lanjut Soal)",
         secPerQ: "Durasi / Soal",
-        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai. Saat timer aktif, soal otomatis lanjut dan tombol Berhenti muncul.",
+        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai. Saat timer aktif, soal otomatis lanjut; bila waktu habis di soal terakhir, kuis otomatis selesai tanpa diulang.",
         start: "Mulai / Simpan Sesi",
         stopTimer: "Berhenti",
         stoppedToast: "Timer dihentikan. Soal dikunci & tersimpan di histori.",
+        autoFinishedToast: "Waktu habis! Perhitungan tidak diulang, kuis otomatis selesai & tersimpan.",
         nameRequiredTitle: "Nama Wajib Diisi",
         nameRequiredDesc: "Silakan isi First Name dan Last Name terlebih dahulu agar tombol Mulai aktif dan soal dapat dibuka.",
         kProg: "Progres",
@@ -705,10 +702,11 @@
         timerOff: "Off",
         timerOn: "On (Auto-Advance)",
         secPerQ: "Seconds / Question",
-        timerNote: "Enter First & Last Name to enable Start. With timer on, questions auto-advance and Stop appears.",
+        timerNote: "Enter First & Last Name to enable Start. With timer on, questions auto-advance; when time expires on the last question, the quiz auto-finishes without restarting.",
         start: "Start / Save Session",
         stopTimer: "Stop",
         stoppedToast: "Timer stopped. Questions locked & saved to history.",
+        autoFinishedToast: "Time's up! No restart—quiz auto-finished & saved to history.",
         nameRequiredTitle: "Name Required",
         nameRequiredDesc: "Please enter both First Name and Last Name first to unlock Start and access the questions.",
         kProg: "Progress",
@@ -928,7 +926,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function fullName() {
@@ -1002,13 +1000,11 @@
             saveState();
             render();
           } else {
+            // Waktu habis di soal terakhir: tidak diulang/di-reset, langsung otomatis selesai
             state.timeLeft = 0;
-            state.timerExpired = true;
-            state.timerRunning = false;
-            stopIntervalOnly();
-            recordAttemptToHistory("expired");
-            saveState();
-            render();
+            state.timerExpired = false;
+            finishQuiz("completed");
+            toast(I18N[state.lang].autoFinishedToast);
           }
         } else {
           saveState();
@@ -1032,6 +1028,11 @@
       const box = document.getElementById("timerStat");
       if (!state.timerEnabled) {
         vTimer.textContent = "OFF";
+        box.classList.remove("timer-alert");
+        return;
+      }
+      if (state.completed) {
+        vTimer.textContent = "0s";
         box.classList.remove("timer-alert");
         return;
       }
@@ -1166,7 +1167,7 @@
     }
 
     function chooseOption(idx) {
-      if (!state.sessionStarted || !hasValidName() || isQuizLocked()) return;
+      if (!state.sessionStarted || !hasValidName() || isQuizLocked() || state.completed) return;
       const ans = currentAnswers();
       if (ans[state.index] !== undefined) return;
       ans[state.index] = idx;
@@ -1177,7 +1178,7 @@
     }
 
     function moveQuestion(delta) {
-      if (isQuizLocked()) return;
+      if (isQuizLocked() || state.completed) return;
       const bank = currentQuestions();
       const next = state.index + delta;
       if (next < 0 || next >= bank.length) return;
@@ -1189,7 +1190,7 @@
     }
 
     function jumpTo(i) {
-      if (isQuizLocked()) return;
+      if (isQuizLocked() || state.completed) return;
       const bank = currentQuestions();
       state.index = Math.min(Math.max(i, 0), bank.length - 1);
       if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
@@ -1198,11 +1199,12 @@
       startTimer();
     }
 
-    function finishQuiz() {
+    function finishQuiz(status = "completed") {
       stopIntervalOnly();
       state.timerRunning = false;
+      state.timerExpired = false;
       state.completed = true;
-      recordAttemptToHistory("completed");
+      recordAttemptToHistory(status);
       saveState();
       render();
     }
