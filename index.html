@@ -564,10 +564,10 @@
         <div class="field field--duration">
           <label for="secPerQ" id="lblSecPerQ"></label>
           <select id="secPerQ">
-            <option value="10">10s</option>
-            <option value="15" selected>15s</option>
-            <option value="20">20s</option>
-            <option value="30">30s</option>
+            <option value="10">10s / soal (200s total)</option>
+            <option value="15" selected>15s / soal (300s total)</option>
+            <option value="20">20s / soal (400s total)</option>
+            <option value="30">30s / soal (600s total)</option>
           </select>
         </div>
       </div>
@@ -611,14 +611,14 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY_STATE = "pinyin_meaning_quiz_state_v5";
-    const KEY_HISTORY = "pinyin_meaning_quiz_history_v5";
-    const KEY_IP = "pinyin_meaning_quiz_client_ip_v5";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v6";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v6";
+    const KEY_IP = "pinyin_meaning_quiz_client_ip_v6";
 
     const I18N = {
       id: {
         title: "Kuis Arti Kosakata, Cerita & Puisi Pinyin",
-        sub: "3 kategori × 20 soal · 5 pilihan per soal · Auto-histori + IP · Mode timer · Sertifikat",
+        sub: "Belajar sambil bermain",
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
@@ -630,19 +630,18 @@
         catPoem: "Puisi (20 Soal)",
         timerMode: "Mode Timer",
         timerOff: "Tanpa Timer",
-        timerOn: "Aktif (Otomatis Lanjut Soal)",
-        secPerQ: "Durasi / Soal",
-        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai. Saat timer aktif, soal otomatis lanjut; bila waktu habis di soal terakhir, kuis otomatis selesai tanpa diulang.",
+        timerOn: "Aktif (Waktu Total Semua Soal)",
+        secPerQ: "Basis Durasi Total",
+        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai.",
         start: "Mulai / Simpan Sesi",
         stopTimer: "Berhenti",
         stoppedToast: "Timer dihentikan. Soal dikunci & tersimpan di histori.",
-        autoFinishedToast: "Waktu habis! Perhitungan tidak diulang, kuis otomatis selesai & tersimpan.",
         nameRequiredTitle: "Nama Wajib Diisi",
         nameRequiredDesc: "Silakan isi First Name dan Last Name terlebih dahulu agar tombol Mulai aktif dan soal dapat dibuka.",
         kProg: "Progres",
         kScore: "Skor",
         kAcc: "Akurasi",
-        kTimer: "Sisa Waktu",
+        kTimer: "Sisa Waktu Total",
         qOf: (i, n) => `Soal ${i} dari ${n}`,
         prompt: {
           vocab: "Apa arti dari kosakata Pinyin berikut?",
@@ -657,7 +656,7 @@
         firstBtn: "First",
         lastBtn: "Last",
         finish: "Selesaikan & Simpan",
-        lockedBanner: "Waktu timer habis! Soal tidak dapat dijawab dan tombol Sebelumnya/Berikutnya dikunci.",
+        lockedBanner: "Waktu total habis! Soal tidak dapat dijawab dan navigasi dikunci.",
         stoppedBanner: "Timer telah dihentikan! Soal tidak dapat dijawab dan navigasi dikunci. Klik Mulai untuk sesi baru.",
         sumTitle: "Hasil Kuis Selesai",
         sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat di histori beserta IP.`,
@@ -688,7 +687,7 @@
       },
       en: {
         title: "Pinyin Vocabulary, Story & Poem Quiz",
-        sub: "3 categories × 20 questions · 5 choices each · Auto-history + IP · Timer · Certificate",
+        sub: "learning while playing",
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
@@ -700,19 +699,18 @@
         catPoem: "Poem (20 Qs)",
         timerMode: "Timer Mode",
         timerOff: "Off",
-        timerOn: "On (Auto-Advance)",
-        secPerQ: "Seconds / Question",
-        timerNote: "Enter First & Last Name to enable Start. With timer on, questions auto-advance; when time expires on the last question, the quiz auto-finishes without restarting.",
+        timerOn: "On (Total Pool Timer)",
+        secPerQ: "Total Duration Basis",
+        timerNote: "Enter First & Last Name to enable Start.",
         start: "Start / Save Session",
         stopTimer: "Stop",
         stoppedToast: "Timer stopped. Questions locked & saved to history.",
-        autoFinishedToast: "Time's up! No restart—quiz auto-finished & saved to history.",
         nameRequiredTitle: "Name Required",
         nameRequiredDesc: "Please enter both First Name and Last Name first to unlock Start and access the questions.",
         kProg: "Progress",
         kScore: "Score",
         kAcc: "Accuracy",
-        kTimer: "Time Left",
+        kTimer: "Total Time Left",
         qOf: (i, n) => `Question ${i} of ${n}`,
         prompt: {
           vocab: "What is the meaning of this Pinyin vocabulary?",
@@ -727,7 +725,7 @@
         firstBtn: "First",
         lastBtn: "Last",
         finish: "Finish & Save",
-        lockedBanner: "Timer expired! Questions cannot be answered and Previous/Next buttons are locked.",
+        lockedBanner: "Total time expired! Questions cannot be answered and navigation is locked.",
         stoppedBanner: "Timer was stopped! Questions cannot be answered and navigation is locked. Click Start for a new session.",
         sumTitle: "Quiz Completed",
         sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Recorded in history with IP.`,
@@ -839,6 +837,18 @@
       poem: POEM_QUESTIONS
     };
 
+    function getTotalDurationForCategory(cat, secPerQ) {
+      const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
+      return (Number(secPerQ) || 15) * bank.length;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return m > 0 ? `${m}m ${String(rem).padStart(2, "0")}s` : `${rem}s`;
+    }
+
     function defaultState() {
       return {
         lang: "id",
@@ -853,7 +863,7 @@
         secondsPerQuestion: 15,
         index: 0,
         answersByCat: { vocab: {}, story: {}, poem: {} },
-        timeLeft: 15,
+        timeLeft: 300,
         timerExpired: false,
         completed: false,
         recordedAttemptId: null
@@ -892,6 +902,7 @@
     let history = loadHistory();
     let clientIp = localStorage.getItem(KEY_IP) || "Detecting...";
     let intervalId = null;
+    let advanceTimeoutId = null;
 
     async function detectClientIp() {
       if (localStorage.getItem(KEY_IP)) {
@@ -926,7 +937,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function fullName() {
@@ -980,6 +991,13 @@
       return { total, answered, correct, accuracy, pct, details };
     }
 
+    function clearPendingAdvance() {
+      if (advanceTimeoutId) {
+        clearTimeout(advanceTimeoutId);
+        advanceTimeoutId = null;
+      }
+    }
+
     function stopIntervalOnly() {
       if (intervalId) {
         clearInterval(intervalId);
@@ -990,22 +1008,19 @@
     function startTimer() {
       stopIntervalOnly();
       if (!state.sessionStarted || !hasValidName() || !state.timerEnabled || !state.timerRunning || isQuizLocked() || state.view !== "quiz" || state.completed) return;
-      const bank = currentQuestions();
+
       intervalId = setInterval(() => {
         state.timeLeft -= 1;
         if (state.timeLeft <= 0) {
-          if (state.index < bank.length - 1) {
-            state.index += 1;
-            state.timeLeft = Number(state.secondsPerQuestion) || 15;
-            saveState();
-            render();
-          } else {
-            // Waktu habis di soal terakhir: tidak diulang/di-reset, langsung otomatis selesai
-            state.timeLeft = 0;
-            state.timerExpired = false;
-            finishQuiz("completed");
-            toast(I18N[state.lang].autoFinishedToast);
-          }
+          state.timeLeft = 0;
+          state.timerExpired = true;
+          state.timerRunning = false;
+          state.completed = true;
+          clearPendingAdvance();
+          stopIntervalOnly();
+          recordAttemptToHistory("expired");
+          saveState();
+          render();
         } else {
           saveState();
           renderTimerOnly();
@@ -1014,6 +1029,7 @@
     }
 
     function stopTimerSession() {
+      clearPendingAdvance();
       stopIntervalOnly();
       state.timerRunning = false;
       state.timerStopped = true;
@@ -1031,13 +1047,8 @@
         box.classList.remove("timer-alert");
         return;
       }
-      if (state.completed) {
-        vTimer.textContent = "0s";
-        box.classList.remove("timer-alert");
-        return;
-      }
-      vTimer.textContent = `${state.timeLeft}s`;
-      box.classList.toggle("timer-alert", state.timeLeft <= 4 || isQuizLocked());
+      vTimer.textContent = formatTime(state.timeLeft);
+      box.classList.toggle("timer-alert", state.timeLeft <= 15 || isQuizLocked());
     }
 
     function handleNameInput() {
@@ -1046,6 +1057,7 @@
       if (!hasValidName()) {
         state.sessionStarted = false;
         state.timerRunning = false;
+        clearPendingAdvance();
         stopIntervalOnly();
       }
       saveState();
@@ -1056,15 +1068,18 @@
     }
 
     function handleCategoryChange() {
+      clearPendingAdvance();
       stopIntervalOnly();
+      const prevTimerEnabled = state.timerEnabled;
+      const prevSec = state.secondsPerQuestion;
       state.category = document.getElementById("categorySelect").value;
       state.index = 0;
-      state.timeLeft = state.secondsPerQuestion;
+      state.timeLeft = getTotalDurationForCategory(state.category, prevSec);
       state.timerExpired = false;
       state.timerStopped = false;
-      state.timerRunning = Boolean(state.sessionStarted && state.timerEnabled && !state.completed);
       state.completed = false;
       state.recordedAttemptId = null;
+      state.timerRunning = Boolean(state.sessionStarted && prevTimerEnabled);
       saveState();
       render();
       startTimer();
@@ -1076,6 +1091,12 @@
       if (!state.timerEnabled) {
         state.timerRunning = false;
         stopIntervalOnly();
+      } else if (state.sessionStarted && !state.completed && !isQuizLocked()) {
+        state.timerRunning = true;
+        if (!state.timeLeft || state.timeLeft <= 0) {
+          state.timeLeft = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
+        }
+        startTimer();
       }
       saveState();
       syncControls();
@@ -1119,6 +1140,7 @@
         toast(I18N[state.lang].nameRequiredDesc);
         return;
       }
+      clearPendingAdvance();
       stopIntervalOnly();
       state.category = document.getElementById("categorySelect").value;
       state.timerEnabled = document.getElementById("timerMode").value === "on";
@@ -1126,7 +1148,7 @@
       state.sessionStarted = true;
       state.index = 0;
       state.answersByCat[state.category] = {};
-      state.timeLeft = state.secondsPerQuestion;
+      state.timeLeft = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
       state.timerExpired = false;
       state.timerStopped = false;
       state.timerRunning = state.timerEnabled;
@@ -1141,6 +1163,7 @@
     function recordAttemptToHistory(status = "auto-saved") {
       if (!hasValidName()) return;
       const stats = getStats(state.category);
+      const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
       const entry = {
         id: state.recordedAttemptId || Date.now(),
         name: fullName(),
@@ -1152,7 +1175,7 @@
         score: stats.correct,
         total: stats.total,
         pct: stats.pct,
-        mode: state.timerEnabled ? `Timer (${state.secondsPerQuestion}s)` : "No Timer",
+        mode: state.timerEnabled ? `Timer (${totalSec}s total)` : "No Timer",
         status,
         date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
       };
@@ -1175,36 +1198,48 @@
       saveState();
       recordAttemptToHistory("auto-saved");
       render();
+
+      // Otomatis berganti kurang dari 1 detik (450ms) setelah dijawab
+      clearPendingAdvance();
+      const bank = currentQuestions();
+      advanceTimeoutId = setTimeout(() => {
+        if (state.view !== "quiz" || state.completed || isQuizLocked()) return;
+        if (state.index < bank.length - 1) {
+          state.index += 1;
+          saveState();
+          render();
+        } else {
+          finishQuiz();
+        }
+      }, 450);
     }
 
     function moveQuestion(delta) {
-      if (isQuizLocked() || state.completed) return;
+      if (isQuizLocked()) return;
+      clearPendingAdvance();
       const bank = currentQuestions();
       const next = state.index + delta;
       if (next < 0 || next >= bank.length) return;
       state.index = next;
-      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
       saveState();
       render();
-      startTimer();
     }
 
     function jumpTo(i) {
-      if (isQuizLocked() || state.completed) return;
+      if (isQuizLocked()) return;
+      clearPendingAdvance();
       const bank = currentQuestions();
       state.index = Math.min(Math.max(i, 0), bank.length - 1);
-      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
       saveState();
       render();
-      startTimer();
     }
 
-    function finishQuiz(status = "completed") {
+    function finishQuiz() {
+      clearPendingAdvance();
       stopIntervalOnly();
       state.timerRunning = false;
-      state.timerExpired = false;
       state.completed = true;
-      recordAttemptToHistory(status);
+      recordAttemptToHistory("completed");
       saveState();
       render();
     }
@@ -1221,6 +1256,7 @@
     function clearAllStorage() {
       const t = I18N[state.lang];
       if (!confirm(t.confirmClear)) return;
+      clearPendingAdvance();
       stopIntervalOnly();
       localStorage.removeItem(KEY_STATE);
       localStorage.removeItem(KEY_HISTORY);
@@ -1320,7 +1356,8 @@
         pager.innerHTML = "";
         const nameDisplay = fullName() || (state.lang === "id" ? "Nama Peserta" : "Participant Name");
         const catText = categoryLabel(state.category, state.lang);
-        const modeText = `${catText} · ${state.timerEnabled ? `Timer ${state.secondsPerQuestion}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer")}`;
+        const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
+        const modeText = `${catText} · ${state.timerEnabled ? `Timer ${totalSec}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer")}`;
         main.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2 style="margin:0;">${t.certTitle}</h2>
@@ -1365,7 +1402,9 @@
       if (state.completed) {
         pager.innerHTML = "";
         const catText = categoryLabel(state.category, state.lang);
+        const bannerHtml = state.timerExpired ? `<div class="banner-lock">${t.lockedBanner}</div>` : "";
         main.innerHTML = `
+          ${bannerHtml}
           <div style="text-align:center; padding:12px 0;">
             <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
             <div style="font-size:2.5rem; font-weight:800; color:var(--primary); margin:8px 0;">${stats.correct} / ${stats.total}</div>
@@ -1408,9 +1447,7 @@
         : `${t.bad} · ${t.ansIs} <strong>${q.options[q.answer]}</strong>`;
 
       const catText = categoryLabel(state.category, state.lang);
-      const bannerHtml = state.timerExpired
-        ? `<div class="banner-lock">${t.lockedBanner}</div>`
-        : (state.timerStopped ? `<div class="banner-lock">${t.stoppedBanner}</div>` : "");
+      const bannerHtml = state.timerStopped ? `<div class="banner-lock">${t.stoppedBanner}</div>` : "";
 
       main.innerHTML = `
         ${bannerHtml}
