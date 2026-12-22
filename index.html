@@ -119,6 +119,12 @@
 
     .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
 
+    .btn.warn {
+      background: var(--warn-bg);
+      border-color: #f59e0b;
+      color: var(--warn);
+    }
+
     .btn.danger {
       background: var(--bad-bg);
       border-color: #fecaca;
@@ -298,7 +304,7 @@
       background: var(--primary-soft);
     }
 
-    .opt:disabled { cursor: default; }
+    .opt:disabled { cursor: not-allowed; opacity: 0.82; }
 
     .opt .key {
       width: 28px;
@@ -313,8 +319,8 @@
       flex-shrink: 0;
     }
 
-    .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
-    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); opacity: 1; }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); opacity: 1; }
 
     .explain {
       margin-top: 16px;
@@ -519,7 +525,7 @@
         </div>
         <div class="field">
           <label for="timerMode" id="lblTimerMode"></label>
-          <select id="timerMode">
+          <select id="timerMode" onchange="handleTimerModeChange()">
             <option value="off" id="optOff"></option>
             <option value="on" id="optOn"></option>
           </select>
@@ -536,7 +542,10 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
         <small id="timerNote" style="color:var(--muted);"></small>
-        <button type="button" class="btn primary" id="btnStart" onclick="startQuiz()" disabled></button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn warn" id="btnStopTimer" onclick="stopTimerSession()" style="display:none;"></button>
+          <button type="button" class="btn primary" id="btnStart" onclick="startQuiz()" disabled></button>
+        </div>
       </div>
     </section>
 
@@ -570,9 +579,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY_STATE = "pinyin_meaning_quiz_state_v4";
-    const KEY_HISTORY = "pinyin_meaning_quiz_history_v4";
-    const KEY_IP = "pinyin_meaning_quiz_client_ip_v4";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v5";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v5";
+    const KEY_IP = "pinyin_meaning_quiz_client_ip_v5";
 
     const I18N = {
       id: {
@@ -589,10 +598,12 @@
         catPoem: "Puisi (20 Soal)",
         timerMode: "Mode Timer",
         timerOff: "Tanpa Timer",
-        timerOn: "Aktif (Otomatis Pindah Soal)",
+        timerOn: "Aktif (Otomatis Lanjut Soal)",
         secPerQ: "Durasi / Soal",
-        timerNote: "Isi First & Last Name untuk mengaktifkan tombol Mulai. Setiap jawaban otomatis masuk ke histori beserta IP.",
+        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai. Saat timer aktif, soal otomatis lanjut dan tombol Berhenti muncul.",
         start: "Mulai / Simpan Sesi",
+        stopTimer: "Berhenti",
+        stoppedToast: "Timer dihentikan. Soal dikunci & tersimpan di histori.",
         nameRequiredTitle: "Nama Wajib Diisi",
         nameRequiredDesc: "Silakan isi First Name dan Last Name terlebih dahulu agar tombol Mulai aktif dan soal dapat dibuka.",
         kProg: "Progres",
@@ -613,9 +624,10 @@
         firstBtn: "First",
         lastBtn: "Last",
         finish: "Selesaikan & Simpan",
-        lockedBanner: "Waktu timer habis! Tombol Sebelumnya dan Berikutnya dikunci. Silakan selesaikan kuis atau cetak sertifikat.",
+        lockedBanner: "Waktu timer habis! Soal tidak dapat dijawab dan tombol Sebelumnya/Berikutnya dikunci.",
+        stoppedBanner: "Timer telah dihentikan! Soal tidak dapat dijawab dan navigasi dikunci. Klik Mulai untuk sesi baru.",
         sumTitle: "Hasil Kuis Selesai",
-        sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat otomatis di histori beserta IP.`,
+        sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat di histori beserta IP.`,
         goCert: "Cetak Sertifikat",
         goHist: "Lihat Histori",
         retake: "Ulangi Kategori",
@@ -625,6 +637,7 @@
         answeredLbl: "Soal terjawab",
         noAnswered: "Belum ada soal terjawab",
         autoTag: "Auto-saved",
+        stoppedTag: "Stopped",
         ipLbl: "IP",
         certTitle: "Sertifikat Pencapaian",
         certHeading: "CERTIFICATE OF COMPLETION",
@@ -656,8 +669,10 @@
         timerOff: "Off",
         timerOn: "On (Auto-Advance)",
         secPerQ: "Seconds / Question",
-        timerNote: "Enter both First & Last Name to enable Start. Every answer auto-saves to history with IP.",
+        timerNote: "Enter First & Last Name to enable Start. With timer on, questions auto-advance and Stop appears.",
         start: "Start / Save Session",
+        stopTimer: "Stop",
+        stoppedToast: "Timer stopped. Questions locked & saved to history.",
         nameRequiredTitle: "Name Required",
         nameRequiredDesc: "Please enter both First Name and Last Name first to unlock Start and access the questions.",
         kProg: "Progress",
@@ -678,9 +693,10 @@
         firstBtn: "First",
         lastBtn: "Last",
         finish: "Finish & Save",
-        lockedBanner: "Timer expired! Previous and Next buttons are locked. Finish the quiz or print your certificate.",
+        lockedBanner: "Timer expired! Questions cannot be answered and Previous/Next buttons are locked.",
+        stoppedBanner: "Timer was stopped! Questions cannot be answered and navigation is locked. Click Start for a new session.",
         sumTitle: "Quiz Completed",
-        sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Auto-recorded in history with IP.`,
+        sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Recorded in history with IP.`,
         goCert: "Print Certificate",
         goHist: "View History",
         retake: "Retake Category",
@@ -690,6 +706,7 @@
         answeredLbl: "Answered questions",
         noAnswered: "No questions answered",
         autoTag: "Auto-saved",
+        stoppedTag: "Stopped",
         ipLbl: "IP",
         certTitle: "Certificate Preview",
         certHeading: "CERTIFICATE OF COMPLETION",
@@ -797,6 +814,8 @@
         lastName: "",
         sessionStarted: false,
         timerEnabled: false,
+        timerRunning: false,
+        timerStopped: false,
         secondsPerQuestion: 15,
         index: 0,
         answersByCat: { vocab: {}, story: {}, poem: {} },
@@ -884,6 +903,10 @@
       return Boolean((state.firstName || "").trim() && (state.lastName || "").trim());
     }
 
+    function isQuizLocked() {
+      return Boolean(state.timerExpired || state.timerStopped);
+    }
+
     function currentQuestions() {
       return QUESTION_BANKS[state.category] || VOCAB_QUESTIONS;
     }
@@ -923,7 +946,7 @@
       return { total, answered, correct, accuracy, pct, details };
     }
 
-    function stopTimer() {
+    function stopIntervalOnly() {
       if (intervalId) {
         clearInterval(intervalId);
         intervalId = null;
@@ -931,8 +954,8 @@
     }
 
     function startTimer() {
-      stopTimer();
-      if (!state.sessionStarted || !hasValidName() || !state.timerEnabled || state.view !== "quiz" || state.completed || state.timerExpired) return;
+      stopIntervalOnly();
+      if (!state.sessionStarted || !hasValidName() || !state.timerEnabled || !state.timerRunning || isQuizLocked() || state.view !== "quiz" || state.completed) return;
       const bank = currentQuestions();
       intervalId = setInterval(() => {
         state.timeLeft -= 1;
@@ -945,7 +968,9 @@
           } else {
             state.timeLeft = 0;
             state.timerExpired = true;
-            stopTimer();
+            state.timerRunning = false;
+            stopIntervalOnly();
+            recordAttemptToHistory("expired");
             saveState();
             render();
           }
@@ -954,6 +979,16 @@
           renderTimerOnly();
         }
       }, 1000);
+    }
+
+    function stopTimerSession() {
+      stopIntervalOnly();
+      state.timerRunning = false;
+      state.timerStopped = true;
+      recordAttemptToHistory("stopped");
+      saveState();
+      render();
+      toast(I18N[state.lang].stoppedToast);
     }
 
     function renderTimerOnly() {
@@ -965,7 +1000,7 @@
         return;
       }
       vTimer.textContent = `${state.timeLeft}s`;
-      box.classList.toggle("timer-alert", state.timeLeft <= 4 || state.timerExpired);
+      box.classList.toggle("timer-alert", state.timeLeft <= 4 || isQuizLocked());
     }
 
     function handleNameInput() {
@@ -973,20 +1008,24 @@
       state.lastName = document.getElementById("lastName").value;
       if (!hasValidName()) {
         state.sessionStarted = false;
-        stopTimer();
+        state.timerRunning = false;
+        stopIntervalOnly();
       }
       saveState();
-      syncStartButton();
-      if (state.sessionStarted === false && state.view === "quiz") {
+      syncControls();
+      if (!state.sessionStarted && state.view === "quiz") {
         renderMainOnly();
       }
     }
 
     function handleCategoryChange() {
+      stopIntervalOnly();
       state.category = document.getElementById("categorySelect").value;
       state.index = 0;
       state.timeLeft = state.secondsPerQuestion;
       state.timerExpired = false;
+      state.timerStopped = false;
+      state.timerRunning = Boolean(state.sessionStarted && state.timerEnabled && !state.completed);
       state.completed = false;
       state.recordedAttemptId = null;
       saveState();
@@ -994,9 +1033,35 @@
       startTimer();
     }
 
-    function syncStartButton() {
-      const btn = document.getElementById("btnStart");
-      btn.disabled = !hasValidName();
+    function handleTimerModeChange() {
+      const mode = document.getElementById("timerMode").value;
+      state.timerEnabled = mode === "on";
+      if (!state.timerEnabled) {
+        state.timerRunning = false;
+        stopIntervalOnly();
+      }
+      saveState();
+      syncControls();
+      renderTimerOnly();
+    }
+
+    function syncControls() {
+      const btnStart = document.getElementById("btnStart");
+      const btnStop = document.getElementById("btnStopTimer");
+      const timerMode = document.getElementById("timerMode").value;
+      const isTimerActive = timerMode === "on" && state.sessionStarted && state.timerRunning && !state.completed && !isQuizLocked();
+
+      // Tombol Mulai tidak bisa diklik jika nama belum lengkap atau timer sedang aktif berjalan
+      btnStart.disabled = !hasValidName() || isTimerActive;
+
+      // Tombol Berhenti muncul/aktif jika pakai timer waktu dan sesi sedang berjalan
+      if (timerMode === "on" && state.sessionStarted && !state.completed) {
+        btnStop.style.display = "inline-block";
+        btnStop.disabled = !state.timerRunning;
+      } else {
+        btnStop.style.display = "none";
+        btnStop.disabled = true;
+      }
     }
 
     function setLang(lang) {
@@ -1019,6 +1084,7 @@
         toast(I18N[state.lang].nameRequiredDesc);
         return;
       }
+      stopIntervalOnly();
       state.category = document.getElementById("categorySelect").value;
       state.timerEnabled = document.getElementById("timerMode").value === "on";
       state.secondsPerQuestion = Number(document.getElementById("secPerQ").value) || 15;
@@ -1027,6 +1093,8 @@
       state.answersByCat[state.category] = {};
       state.timeLeft = state.secondsPerQuestion;
       state.timerExpired = false;
+      state.timerStopped = false;
+      state.timerRunning = state.timerEnabled;
       state.completed = false;
       state.recordedAttemptId = null;
       state.view = "quiz";
@@ -1035,7 +1103,7 @@
       startTimer();
     }
 
-    function recordAttemptToHistory(isCompleted) {
+    function recordAttemptToHistory(status = "auto-saved") {
       if (!hasValidName()) return;
       const stats = getStats(state.category);
       const entry = {
@@ -1050,7 +1118,7 @@
         total: stats.total,
         pct: stats.pct,
         mode: state.timerEnabled ? `Timer (${state.secondsPerQuestion}s)` : "No Timer",
-        status: isCompleted ? "completed" : "auto-saved",
+        status,
         date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
       };
 
@@ -1064,18 +1132,18 @@
     }
 
     function chooseOption(idx) {
-      if (!state.sessionStarted || !hasValidName()) return;
+      if (!state.sessionStarted || !hasValidName() || isQuizLocked()) return;
       const ans = currentAnswers();
       if (ans[state.index] !== undefined) return;
       ans[state.index] = idx;
       state.answersByCat[state.category] = ans;
       saveState();
-      recordAttemptToHistory(false);
+      recordAttemptToHistory("auto-saved");
       render();
     }
 
     function moveQuestion(delta) {
-      if (state.timerExpired) return;
+      if (isQuizLocked()) return;
       const bank = currentQuestions();
       const next = state.index + delta;
       if (next < 0 || next >= bank.length) return;
@@ -1087,7 +1155,7 @@
     }
 
     function jumpTo(i) {
-      if (state.timerExpired) return;
+      if (isQuizLocked()) return;
       const bank = currentQuestions();
       state.index = Math.min(Math.max(i, 0), bank.length - 1);
       if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
@@ -1097,9 +1165,10 @@
     }
 
     function finishQuiz() {
-      stopTimer();
+      stopIntervalOnly();
+      state.timerRunning = false;
       state.completed = true;
-      recordAttemptToHistory(true);
+      recordAttemptToHistory("completed");
       saveState();
       render();
     }
@@ -1116,7 +1185,7 @@
     function clearAllStorage() {
       const t = I18N[state.lang];
       if (!confirm(t.confirmClear)) return;
-      stopTimer();
+      stopIntervalOnly();
       localStorage.removeItem(KEY_STATE);
       localStorage.removeItem(KEY_HISTORY);
       localStorage.removeItem(KEY_IP);
@@ -1182,7 +1251,9 @@
                 ? details.map(d => `<span class="ans-tag ${d.correct ? "ok" : "bad"}">#${d.num} ${d.pinyin}</span>`).join("")
                 : `<span style="color:var(--muted); font-size:0.82rem;">${t.noAnswered}</span>`;
               const catText = h.categoryLabel || categoryLabel(h.category || "vocab", state.lang);
-              const statusBadge = h.status === "completed" ? "" : ` · <span class="badge">${t.autoTag}</span>`;
+              let statusBadge = "";
+              if (h.status === "stopped") statusBadge = ` · <span class="badge">${t.stoppedTag}</span>`;
+              else if (h.status !== "completed") statusBadge = ` · <span class="badge">${t.autoTag}</span>`;
               return `
                 <div class="history-item">
                   <div style="flex:1; min-width:240px;">
@@ -1277,6 +1348,7 @@
       const q = bank[state.index];
       const chosen = currentAnswers()[state.index];
       const answered = chosen !== undefined;
+      const locked = isQuizLocked();
       const letters = ["A", "B", "C", "D", "E"];
 
       const optsHtml = q.options.map((opt, idx) => {
@@ -1285,8 +1357,9 @@
           if (idx === q.answer) cls += " correct";
           else if (idx === chosen) cls += " wrong";
         }
+        const disabledAttr = answered || locked ? "disabled" : "";
         return `
-          <button type="button" class="${cls}" ${answered ? "disabled" : ""} onclick="chooseOption(${idx})">
+          <button type="button" class="${cls}" ${disabledAttr} onclick="chooseOption(${idx})">
             <span class="key">${letters[idx]}</span>
             <span>${opt}</span>
           </button>
@@ -1298,11 +1371,13 @@
         ? t.ok
         : `${t.bad} · ${t.ansIs} <strong>${q.options[q.answer]}</strong>`;
 
-      const navLocked = state.timerExpired;
       const catText = categoryLabel(state.category, state.lang);
+      const bannerHtml = state.timerExpired
+        ? `<div class="banner-lock">${t.lockedBanner}</div>`
+        : (state.timerStopped ? `<div class="banner-lock">${t.stoppedBanner}</div>` : "");
 
       main.innerHTML = `
-        ${navLocked ? `<div class="banner-lock">${t.lockedBanner}</div>` : ""}
+        ${bannerHtml}
         <div class="q-head">
           <span>${t.qOf(state.index + 1, bank.length)}</span>
           <div class="badge-group">
@@ -1320,10 +1395,10 @@
           <div>${q.exp[state.lang]}</div>
         </div>
         <div class="nav-bar">
-          <button type="button" class="btn" ${navLocked || state.index === 0 ? "disabled" : ""} onclick="moveQuestion(-1)">${t.prev}</button>
+          <button type="button" class="btn" ${locked || state.index === 0 ? "disabled" : ""} onclick="moveQuestion(-1)">${t.prev}</button>
           <div style="display:flex; gap:8px;">
             ${state.index < bank.length - 1
-              ? `<button type="button" class="btn primary" ${navLocked ? "disabled" : ""} onclick="moveQuestion(1)">${t.next}</button>`
+              ? `<button type="button" class="btn primary" ${locked ? "disabled" : ""} onclick="moveQuestion(1)">${t.next}</button>`
               : `<button type="button" class="btn primary" onclick="finishQuiz()">${t.finish}</button>`}
           </div>
         </div>
@@ -1337,13 +1412,13 @@
         if (currentAnswers()[i] !== undefined) {
           cls += currentAnswers()[i] === item.answer ? " ok" : " bad";
         }
-        return `<button type="button" class="${cls}" ${navLocked ? "disabled" : ""} onclick="jumpTo(${i})">${i + 1}</button>`;
+        return `<button type="button" class="${cls}" ${locked ? "disabled" : ""} onclick="jumpTo(${i})">${i + 1}</button>`;
       }).join("");
 
       pager.innerHTML = `
-        <button type="button" class="q-chip" ${navLocked || state.index === 0 ? "disabled" : ""} onclick="jumpTo(0)">${t.firstBtn}</button>
+        <button type="button" class="q-chip" ${locked || state.index === 0 ? "disabled" : ""} onclick="jumpTo(0)">${t.firstBtn}</button>
         <div class="q-strip">${chipsHtml}</div>
-        <button type="button" class="q-chip" ${navLocked || state.index === bank.length - 1 ? "disabled" : ""} onclick="jumpTo(${bank.length - 1})">${t.lastBtn}</button>
+        <button type="button" class="q-chip" ${locked || state.index === bank.length - 1 ? "disabled" : ""} onclick="jumpTo(${bank.length - 1})">${t.lastBtn}</button>
       `;
     }
 
@@ -1373,13 +1448,14 @@
       document.getElementById("lblSecPerQ").textContent = t.secPerQ;
       document.getElementById("timerNote").textContent = t.timerNote;
       document.getElementById("btnStart").textContent = t.start;
+      document.getElementById("btnStopTimer").textContent = t.stopTimer;
 
       document.getElementById("firstName").value = state.firstName;
       document.getElementById("lastName").value = state.lastName;
       document.getElementById("categorySelect").value = state.category;
       document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
       document.getElementById("secPerQ").value = String(state.secondsPerQuestion);
-      syncStartButton();
+      syncControls();
 
       document.getElementById("kProg").textContent = t.kProg;
       document.getElementById("kScore").textContent = t.kScore;
