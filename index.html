@@ -564,10 +564,10 @@
         <div class="field field--duration">
           <label for="secPerQ" id="lblSecPerQ"></label>
           <select id="secPerQ">
-            <option value="10">10s / soal (200s total)</option>
-            <option value="15" selected>15s / soal (300s total)</option>
-            <option value="20">20s / soal (400s total)</option>
-            <option value="30">30s / soal (600s total)</option>
+            <option value="15">15 detik total</option>
+            <option value="30" selected>30 detik total</option>
+            <option value="60">60 detik total</option>
+            <option value="90">90 detik total</option>
           </select>
         </div>
       </div>
@@ -614,6 +614,7 @@
     const KEY_STATE = "pinyin_meaning_quiz_state_v6";
     const KEY_HISTORY = "pinyin_meaning_quiz_history_v6";
     const KEY_IP = "pinyin_meaning_quiz_client_ip_v6";
+    const ALLOWED_TOTAL_DURATIONS = [15, 30, 60, 90];
 
     const I18N = {
       id: {
@@ -625,9 +626,9 @@
         first: "First Name (Nama Depan) *",
         last: "Last Name (Nama Belakang) *",
         category: "Kategori Soal",
-        catVocab: "Kosakata",
-        catStory: "Cerita",
-        catPoem: "Puisi",
+        catVocab: "Kosakata (20 Soal)",
+        catStory: "Cerita (20 Soal)",
+        catPoem: "Puisi (20 Soal)",
         timerMode: "Mode Timer",
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Waktu Total Semua Soal)",
@@ -694,9 +695,9 @@
         first: "First Name *",
         last: "Last Name *",
         category: "Question Category",
-        catVocab: "Vocabulary",
-        catStory: "Story",
-        catPoem: "Poem",
+        catVocab: "Vocabulary (20 Qs)",
+        catStory: "Story (20 Qs)",
+        catPoem: "Poem (20 Qs)",
         timerMode: "Timer Mode",
         timerOff: "Off",
         timerOn: "On (Total Pool Timer)",
@@ -837,9 +838,13 @@
       poem: POEM_QUESTIONS
     };
 
-    function getTotalDurationForCategory(cat, secPerQ) {
-      const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
-      return (Number(secPerQ) || 15) * bank.length;
+    function normalizeTotalDuration(val) {
+      const n = Number(val);
+      return ALLOWED_TOTAL_DURATIONS.includes(n) ? n : 30;
+    }
+
+    function getTotalDurationForCategory(cat, totalDuration) {
+      return normalizeTotalDuration(totalDuration);
     }
 
     function formatTime(sec) {
@@ -860,10 +865,10 @@
         timerEnabled: false,
         timerRunning: false,
         timerStopped: false,
-        secondsPerQuestion: 15,
+        secondsPerQuestion: 30,
         index: 0,
         answersByCat: { vocab: {}, story: {}, poem: {} },
-        timeLeft: 300,
+        timeLeft: 30,
         timerExpired: false,
         completed: false,
         recordedAttemptId: null
@@ -875,9 +880,12 @@
         const raw = localStorage.getItem(KEY_STATE);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
+        const normalizedDuration = normalizeTotalDuration(parsed.secondsPerQuestion);
         return {
           ...defaultState(),
           ...parsed,
+          secondsPerQuestion: normalizedDuration,
+          timeLeft: typeof parsed.timeLeft === "number" ? parsed.timeLeft : normalizedDuration,
           answersByCat: {
             vocab: (parsed.answersByCat && parsed.answersByCat.vocab) || {},
             story: (parsed.answersByCat && parsed.answersByCat.story) || {},
@@ -1071,10 +1079,11 @@
       clearPendingAdvance();
       stopIntervalOnly();
       const prevTimerEnabled = state.timerEnabled;
-      const prevSec = state.secondsPerQuestion;
+      const prevDuration = normalizeTotalDuration(state.secondsPerQuestion);
       state.category = document.getElementById("categorySelect").value;
       state.index = 0;
-      state.timeLeft = getTotalDurationForCategory(state.category, prevSec);
+      state.secondsPerQuestion = prevDuration;
+      state.timeLeft = getTotalDurationForCategory(state.category, prevDuration);
       state.timerExpired = false;
       state.timerStopped = false;
       state.completed = false;
@@ -1144,7 +1153,7 @@
       stopIntervalOnly();
       state.category = document.getElementById("categorySelect").value;
       state.timerEnabled = document.getElementById("timerMode").value === "on";
-      state.secondsPerQuestion = Number(document.getElementById("secPerQ").value) || 15;
+      state.secondsPerQuestion = normalizeTotalDuration(document.getElementById("secPerQ").value);
       state.sessionStarted = true;
       state.index = 0;
       state.answersByCat[state.category] = {};
@@ -1199,7 +1208,6 @@
       recordAttemptToHistory("auto-saved");
       render();
 
-      // Otomatis berganti kurang dari 1 detik (450ms) setelah dijawab
       clearPendingAdvance();
       const bank = currentQuestions();
       advanceTimeoutId = setTimeout(() => {
@@ -1527,7 +1535,7 @@
       document.getElementById("lastName").value = state.lastName;
       document.getElementById("categorySelect").value = state.category;
       document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
-      document.getElementById("secPerQ").value = String(state.secondsPerQuestion);
+      document.getElementById("secPerQ").value = String(normalizeTotalDuration(state.secondsPerQuestion));
       syncControls();
 
       document.getElementById("kProg").textContent = t.kProg;
