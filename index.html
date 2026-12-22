@@ -3,214 +3,270 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinyin Vocabulary Quiz</title>
+  <title>Pinyin Meaning Quiz</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f6f7fb;
+      --bg: #eef2f7;
       --surface: #ffffff;
-      --surface-alt: #f0f2f8;
-      --text: #161922;
-      --muted: #5a6275;
-      --border: #dfe4ee;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #eff6ff;
-      --success: #15803d;
-      --success-soft: #f0fdf4;
-      --danger: #b91c1c;
-      --danger-soft: #fef2f2;
-      --radius: 14px;
-      --shadow: 0 6px 24px rgba(22, 25, 34, 0.06);
+      --surface-2: #f6f8fc;
+      --text: #0f172a;
+      --muted: #52607a;
+      --border: #dce3ef;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top left, #e2e8f6, var(--bg) 55%);
       color: var(--text);
       line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 820px;
+    .app {
+      max-width: 920px;
       margin: 0 auto;
       padding: clamp(14px, 3vw, 32px);
     }
 
-    header {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 18px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
-      letter-spacing: -0.02em;
+      font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+      letter-spacing: -0.025em;
     }
 
     .brand p {
-      margin: 4px 0 0;
+      margin: 3px 0 0;
       color: var(--muted);
-      font-size: 0.94rem;
+      font-size: 0.92rem;
     }
 
-    .controls {
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
     }
 
-    .lang-switch {
+    .seg {
       display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 3px;
     }
 
-    .lang-btn {
+    .seg button {
       border: 0;
       background: transparent;
       color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-weight: 600;
-      font-size: 0.85rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 8px;
       cursor: pointer;
     }
 
-    .lang-btn.active {
-      background: var(--accent);
+    .seg button.active {
+      background: var(--primary);
       color: #fff;
     }
 
-    button.action-btn {
+    .btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 8px 13px;
-      border-radius: 10px;
       font-weight: 600;
       font-size: 0.86rem;
+      padding: 9px 14px;
+      border-radius: 11px;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
-    button.action-btn:hover {
-      background: var(--surface-alt);
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
     }
 
-    button.action-btn.danger {
-      color: var(--danger);
-      border-color: #fecaca;
-      background: var(--danger-soft);
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    button.action-btn.primary {
-      background: var(--accent);
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
       color: #fff;
-      border-color: var(--accent);
     }
 
-    button.action-btn.primary:hover {
-      background: var(--accent-hover);
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
     }
 
-    .stats-bar {
+    .btn.danger {
+      background: var(--bad-bg);
+      border-color: #fecaca;
+      color: var(--bad);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3.5vw, 28px);
+      margin-bottom: 16px;
+    }
+
+    .setup-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
 
-    .stat-card {
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
     }
 
-    .stat-label {
-      font-size: 0.78rem;
+    .stat .k {
+      font-size: 0.74rem;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
-    .stat-value {
+    .stat .v {
       font-size: 1.25rem;
-      font-weight: 700;
+      font-weight: 800;
       margin-top: 2px;
     }
 
-    .progress-wrap {
+    .stat.timer-alert {
+      border-color: #fca5a5;
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .progress-track {
       height: 8px;
       background: var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .progress-fill {
+    .progress-bar {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: var(--primary);
       transition: width 0.25s ease;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: clamp(18px, 4vw, 30px);
-      box-shadow: var(--shadow);
-    }
-
-    .question-meta {
+    .q-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       font-size: 0.88rem;
       color: var(--muted);
     }
 
-    .pill {
-      background: var(--surface-alt);
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
-      font-weight: 600;
-      color: var(--text);
-      font-size: 0.8rem;
     }
 
-    .prompt-box {
+    .prompt {
       text-align: center;
-      padding: 18px 12px;
-      border-radius: 12px;
-      background: var(--surface-alt);
-      margin-bottom: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 16px;
+      margin-bottom: 18px;
     }
 
-    .hanzi {
-      font-size: clamp(2.4rem, 7vw, 3.6rem);
-      line-height: 1.2;
-      font-weight: 700;
-      margin-bottom: 6px;
+    .pinyin-main {
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
 
-    .prompt-sub {
+    .hanzi-sub {
+      font-size: 1.2rem;
       color: var(--muted);
-      font-size: 0.95rem;
+      margin-top: 4px;
     }
 
     .options {
@@ -219,149 +275,200 @@
       gap: 10px;
     }
 
-    @media (min-width: 600px) {
-      .options {
-        grid-template-columns: 1fr 1fr;
-      }
+    @media (min-width: 640px) {
+      .options { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .option-btn {
-      text-align: left;
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+      transition: border-color 0.14s, background 0.14s;
     }
 
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    .opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
-    .option-btn:disabled {
-      cursor: default;
-    }
+    .opt:disabled { cursor: default; }
 
-    .option-key {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--surface-alt);
+    .opt .key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-2);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 0.82rem;
+      font-weight: 800;
       flex-shrink: 0;
     }
 
-    .option-btn.correct {
-      border-color: var(--success);
-      background: var(--success-soft);
-      color: var(--success);
+    .opt.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
     }
 
-    .option-btn.wrong {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-      color: var(--danger);
+    .opt.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      color: var(--bad);
     }
 
-    .explanation {
-      margin-top: 18px;
+    .explain {
+      margin-top: 16px;
       padding: 14px 16px;
       border-radius: 12px;
-      border-left: 4px solid var(--accent);
-      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      background: var(--surface-2);
       display: none;
     }
 
-    .explanation.show {
-      display: block;
-    }
+    .explain.show { display: block; }
+    .explain.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .explain.bad { border-left-color: var(--bad); background: var(--bad-bg); }
 
-    .explanation.ok {
-      border-left-color: var(--success);
-      background: var(--success-soft);
-    }
-
-    .explanation.bad {
-      border-left-color: var(--danger);
-      background: var(--danger-soft);
-    }
-
-    .exp-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .nav-row {
+    .nav-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-top: 22px;
-      flex-wrap: wrap;
+      margin-top: 20px;
     }
 
-    .q-jump {
+    .q-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 18px;
+      margin-top: 12px;
     }
 
-    .q-dot {
+    .q-chip {
       width: 34px;
       height: 34px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--text);
+      font-weight: 700;
       font-size: 0.82rem;
-      font-weight: 600;
       cursor: pointer;
     }
 
-    .q-dot.current {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+    .q-chip.active { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .q-chip.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .q-chip.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+    .banner-lock {
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      color: var(--warn);
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
     }
 
-    .q-dot.done-ok {
-      background: var(--success-soft);
-      border-color: var(--success);
-      color: var(--success);
+    .history-list {
+      display: grid;
+      gap: 10px;
     }
 
-    .q-dot.done-bad {
-      background: var(--danger-soft);
-      border-color: var(--danger);
-      color: var(--danger);
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
     }
 
-    .summary {
-      text-align: center;
+    /* Modern Certificate */
+    .cert-wrap {
+      overflow-x: auto;
+      padding: 6px 0 12px;
     }
 
-    .summary h2 {
-      margin: 0 0 8px;
-      font-size: 1.6rem;
+    .certificate {
+      width: 820px;
+      min-width: 820px;
+      padding: 46px 52px;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(29, 78, 216, 0.05), rgba(15, 23, 42, 0.02)),
+        #ffffff;
+      border: 2px solid #cbd5e1;
+      position: relative;
+      color: #0f172a;
     }
 
-    .score-big {
-      font-size: 2.6rem;
+    .certificate::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1.5px solid rgba(29, 78, 216, 0.35);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .cert-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .cert-title {
+      margin: 24px 0 6px;
+      font-size: 2.2rem;
       font-weight: 800;
-      color: var(--accent);
-      margin: 10px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .cert-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      margin: 0 0 26px;
+    }
+
+    .cert-name {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #1d4ed8;
+      display: inline-block;
+      padding: 0 18px 6px;
+      margin-bottom: 18px;
+    }
+
+    .cert-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.9rem;
     }
 
     .toast {
@@ -369,15 +476,15 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #161922;
+      background: #0f172a;
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
+      padding: 10px 18px;
+      border-radius: 11px;
       font-size: 0.88rem;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
-      z-index: 50;
+      z-index: 99;
     }
 
     .toast.show {
@@ -387,375 +494,448 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="app">
+    <header class="topbar">
       <div class="brand">
-        <h1 id="appTitle"></h1>
-        <p id="appSubtitle"></p>
+        <h1 id="tTitle"></h1>
+        <p id="tSub"></p>
       </div>
-      <div class="controls">
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" id="btnId" onclick="setLang('id')">ID</button>
-          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="langId" onclick="setLang('id')">ID</button>
+          <button type="button" id="langEn" onclick="setLang('en')">EN</button>
         </div>
-        <button type="button" class="action-btn danger" id="btnClearStorage" onclick="clearStorageData()"></button>
+        <button type="button" class="btn" id="btnHistory" onclick="switchView('history')"></button>
+        <button type="button" class="btn" id="btnCertTab" onclick="switchView('certificate')"></button>
+        <button type="button" class="btn danger" id="btnClear" onclick="clearAllStorage()"></button>
       </div>
     </header>
 
-    <section class="stats-bar" aria-label="Progress">
-      <div class="stat-card">
-        <div class="stat-label" id="lblProgress"></div>
-        <div class="stat-value" id="valProgress">0 / 20</div>
+    <section class="panel" id="setupPanel">
+      <div class="setup-grid">
+        <div class="field">
+          <label for="firstName" id="lblFirst"></label>
+          <input type="text" id="firstName" placeholder="Budi / Alex" />
+        </div>
+        <div class="field">
+          <label for="lastName" id="lblLast"></label>
+          <input type="text" id="lastName" placeholder="Santoso / Chen" />
+        </div>
+        <div class="field">
+          <label for="timerMode" id="lblTimerMode"></label>
+          <select id="timerMode">
+            <option value="off" id="optOff"></option>
+            <option value="on" id="optOn"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="secPerQ" id="lblSecPerQ"></label>
+          <select id="secPerQ">
+            <option value="10">10s</option>
+            <option value="15" selected>15s</option>
+            <option value="20">20s</option>
+            <option value="30">30s</option>
+          </select>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label" id="lblScore"></div>
-        <div class="stat-value" id="valScore">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label" id="lblAccuracy"></div>
-        <div class="stat-value" id="valAccuracy">0%</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+        <small id="timerNote" style="color:var(--muted);"></small>
+        <button type="button" class="btn primary" id="btnStart" onclick="startQuiz()"></button>
       </div>
     </section>
 
-    <div class="progress-wrap">
-      <div class="progress-fill" id="progressFill"></div>
+    <section class="stats">
+      <div class="stat">
+        <div class="k" id="kProg"></div>
+        <div class="v" id="vProg">0 / 20</div>
+      </div>
+      <div class="stat">
+        <div class="k" id="kScore"></div>
+        <div class="v" id="vScore">0</div>
+      </div>
+      <div class="stat">
+        <div class="k" id="kAcc"></div>
+        <div class="v" id="vAcc">0%</div>
+      </div>
+      <div class="stat" id="timerStat">
+        <div class="k" id="kTimer"></div>
+        <div class="v" id="vTimer">--</div>
+      </div>
+    </section>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progBar"></div>
     </div>
 
-    <main class="card" id="quizCard"></main>
-
-    <nav class="q-jump" id="questionJump" aria-label="Question navigation"></nav>
+    <main class="panel" id="mainView"></main>
+    <nav class="q-strip" id="qStrip" aria-label="Question jump"></nav>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "pinyin_vocab_quiz_v1";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v2";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v2";
 
     const I18N = {
       id: {
-        title: "Kuis Kosakata Pinyin",
-        subtitle: "20 soal pilihan ganda dengan penjelasan singkat & penyimpanan lokal",
-        clearStorage: "Clear Storage",
-        clearConfirm: "Hapus semua progres dan pengaturan tersimpan di browser?",
-        clearedToast: "Storage berhasil dibersihkan.",
-        progress: "Progres",
-        score: "Skor",
-        accuracy: "Akurasi",
-        questionOf: (i, n) => `Soal ${i} dari ${n}`,
-        promptHint: "Pilih pelafalan Pinyin yang tepat:",
-        correctLabel: "Benar",
-        wrongLabel: "Kurang tepat",
-        correctAnswerIs: "Jawaban tepat:",
+        title: "Kuis Arti Kosakata Pinyin",
+        sub: "20 soal arti Pinyin · 5 pilihan per soal · Mode timer otomatis · Riwayat & Sertifikat",
+        history: "Histori",
+        certTab: "Sertifikat",
+        clear: "Clear Storage",
+        first: "First Name (Nama Depan)",
+        last: "Last Name (Nama Belakang)",
+        timerMode: "Mode Timer",
+        timerOff: "Tanpa Timer",
+        timerOn: "Aktif (Otomatis Pindah Soal)",
+        secPerQ: "Durasi / Soal",
+        timerNote: "Jika timer aktif, soal berpindah otomatis; saat waktu habis, navigasi lanjut/mundur dikunci hingga sesi selesai.",
+        start: "Mulai / Simpan Sesi",
+        kProg: "Progres",
+        kScore: "Skor",
+        kAcc: "Akurasi",
+        kTimer: "Sisa Waktu",
+        qOf: (i, n) => `Soal ${i} dari ${n}`,
+        prompt: "Apa arti dari kosakata Pinyin berikut?",
+        ok: "Benar",
+        bad: "Kurang tepat",
+        ansIs: "Jawaban tepat:",
         prev: "Sebelumnya",
         next: "Berikutnya",
-        finish: "Lihat Ringkasan",
-        review: "Tinjau Soal",
-        restart: "Ulangi Kuis",
-        summaryTitle: "Ringkasan Hasil Kuis",
-        summaryDesc: (score, total, pct) =>
-          `Anda menjawab benar ${score} dari ${total} soal (${pct}%). Semua jawaban tersimpan otomatis di perangkat ini.`
+        finish: "Selesaikan & Simpan",
+        lockedBanner: "Waktu timer habis! Navigasi lanjut/mundur dikunci. Silakan selesaikan kuis atau cetak sertifikat.",
+        sumTitle: "Hasil Kuis Selesai",
+        sumSub: (name, s, n, p) => `${name} meraih skor ${s} / ${n} (${p}%). Hasil telah tercatat di histori.`,
+        goCert: "Cetak Sertifikat",
+        goHist: "Lihat Histori",
+        retake: "Ulangi Kuis",
+        histTitle: "Riwayat Pengerjaan (Histori)",
+        histEmpty: "Belum ada riwayat kuis tersimpan.",
+        delHist: "Hapus Histori",
+        certTitle: "Sertifikat Pencapaian",
+        certHeading: "CERTIFICATE OF COMPLETION",
+        certSub: "Atas penyelesaian Kuis Arti Kosakata Pinyin (20 Soal)",
+        certParticipant: "Diberikan kepada",
+        certScoreLbl: "Skor Akhir",
+        certDateLbl: "Tanggal",
+        certModeLbl: "Mode",
+        dlJpg: "Unduh JPG",
+        dlPdf: "Unduh PDF",
+        needName: "Isi First Name dan Last Name terlebih dahulu untuk sertifikat.",
+        confirmClear: "Hapus seluruh state, histori, dan data tersimpan di browser?",
+        cleared: "Storage berhasil dibersihkan.",
+        backQuiz: "Kembali ke Kuis"
       },
       en: {
-        title: "Pinyin Vocabulary Quiz",
-        subtitle: "20 multiple-choice questions with concise explanations & local storage",
-        clearStorage: "Clear Storage",
-        clearConfirm: "Clear all saved quiz progress and settings in this browser?",
-        clearedToast: "Storage cleared.",
-        progress: "Progress",
-        score: "Score",
-        accuracy: "Accuracy",
-        questionOf: (i, n) => `Question ${i} of ${n}`,
-        promptHint: "Select the accurate Pinyin reading:",
-        correctLabel: "Correct",
-        wrongLabel: "Incorrect",
-        correctAnswerIs: "Correct answer:",
+        title: "Pinyin Meaning Quiz",
+        sub: "20 Pinyin meaning questions · 5 choices each · Auto-advance timer · History & Certificate",
+        history: "History",
+        certTab: "Certificate",
+        clear: "Clear Storage",
+        first: "First Name",
+        last: "Last Name",
+        timerMode: "Timer Mode",
+        timerOff: "Off",
+        timerOn: "On (Auto-Advance)",
+        secPerQ: "Seconds / Question",
+        timerNote: "When enabled, questions auto-advance; once time expires, forward/backward navigation locks until completion.",
+        start: "Start / Save Session",
+        kProg: "Progress",
+        kScore: "Score",
+        kAcc: "Accuracy",
+        kTimer: "Time Left",
+        qOf: (i, n) => `Question ${i} of ${n}`,
+        prompt: "What is the meaning of this Pinyin vocabulary?",
+        ok: "Correct",
+        bad: "Incorrect",
+        ansIs: "Correct answer:",
         prev: "Previous",
         next: "Next",
-        finish: "View Summary",
-        review: "Review Questions",
-        restart: "Restart Quiz",
-        summaryTitle: "Quiz Summary",
-        summaryDesc: (score, total, pct) =>
-          `You answered ${score} out of ${total} correctly (${pct}%). Progress is saved locally on this device.`
+        finish: "Finish & Save",
+        lockedBanner: "Timer expired! Forward/backward navigation is locked. Finish the quiz or print your certificate.",
+        sumTitle: "Quiz Completed",
+        sumSub: (name, s, n, p) => `${name} scored ${s} / ${n} (${p}%). Recorded in history.`,
+        goCert: "Print Certificate",
+        goHist: "View History",
+        retake: "Retake Quiz",
+        histTitle: "Attempt History",
+        histEmpty: "No quiz attempts saved yet.",
+        delHist: "Clear History",
+        certTitle: "Certificate Preview",
+        certHeading: "CERTIFICATE OF COMPLETION",
+        certSub: "For completing the Pinyin Meaning Quiz (20 Questions)",
+        certParticipant: "Awarded to",
+        certScoreLbl: "Final Score",
+        certDateLbl: "Date",
+        certModeLbl: "Mode",
+        dlJpg: "Download JPG",
+        dlPdf: "Download PDF",
+        needName: "Enter First Name and Last Name first for the certificate.",
+        confirmClear: "Clear all saved quiz state, history, and local storage?",
+        cleared: "Storage cleared.",
+        backQuiz: "Back to Quiz"
       }
     };
 
-    // 20 authentic vocabulary items with verified Pinyin & concise bilingual explanations
+    // 20 authentic Pinyin meaning questions, each with strictly 5 options
     const QUESTIONS = [
-      {
-        hanzi: "你好",
-        options: ["nǐ hǎo", "ní háo", "nì hǎo", "nǐ hào"],
-        answer: 0,
-        exp: {
-          id: "Salam umum. Dua nada ke-3 berurutan (nǐ + hǎo) dilafalkan menjadi nada ke-2 + ke-3 (ní hǎo), meski penulisan standarnya tetap nǐ hǎo.",
-          en: "Standard greeting. Two consecutive 3rd tones (nǐ + hǎo) shift in speech to 2nd + 3rd (ní hǎo), while standard spelling stays nǐ hǎo."
-        }
-      },
-      {
-        hanzi: "谢谢",
-        options: ["xiè xie", "xié xiè", "xìe xìe", "shè shie"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'terima kasih'. Suku kata kedua menggunakan nada netral (tanpa tanda nada).",
-          en: "Means 'thank you'. The second syllable carries a neutral tone (no diacritic)."
-        }
-      },
-      {
-        hanzi: "再见",
-        options: ["zài jiàn", "zhài jiàn", "zǎi jiǎn", "zài qiàn"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'sampai jumpa'. Huruf 'z' adalah konsonan alveolar tak berembus, bukan retrofleks 'zh'.",
-          en: "Means 'goodbye'. 'z' is an unaspirated alveolar consonant, distinct from retroflex 'zh'."
-        }
-      },
-      {
-        hanzi: "水",
-        options: ["shuǐ", "suǐ", "shuí", "shuì"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'air'. Kombinasi 'sh' + 'uǐ' memakai nada ke-3 (turun lalu naik).",
-          en: "Means 'water'. 'sh' + 'uǐ' uses the 3rd (dipping) tone."
-        }
-      },
-      {
-        hanzi: "茶",
-        options: ["chá", "cá", "chǎ", "zhá"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'teh'. 'ch' adalah konsonan retrofleks berembus dengan nada ke-2 (naik).",
-          en: "Means 'tea'. 'ch' is an aspirated retroflex consonant with a 2nd (rising) tone."
-        }
-      },
-      {
-        hanzi: "书",
-        options: ["shū", "sū", "shǔ", "xū"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'buku'. Nada ke-1 (datar tinggi) ditandai garis mendatar di atas 'ū'.",
-          en: "Means 'book'. The 1st (high-level) tone is marked with a macron over 'ū'."
-        }
-      },
-      {
-        hanzi: "朋友",
-        options: ["péng you", "pēng yǒu", "péng yóu", "féng you"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'teman'. Suku kata pertama nada ke-2, suku kata kedua bernada netral.",
-          en: "Means 'friend'. First syllable has a 2nd tone; second syllable is neutral."
-        }
-      },
-      {
-        hanzi: "老师",
-        options: ["lǎo shī", "láo shī", "lǎo sī", "lào shí"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'guru'. Nada ke-3 pada 'lǎo' diikuti nada ke-1 datar pada 'shī'.",
-          en: "Means 'teacher'. 3rd tone on 'lǎo' followed by 1st level tone on 'shī'."
-        }
-      },
-      {
-        hanzi: "学生",
-        options: ["xué sheng", "xuē shēng", "xué shēng", "shué sheng"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'siswa/mahasiswa'. 'x' berpasangan dengan 'ü' yang ditulis 'u' setelah 'j, q, x, y'.",
-          en: "Means 'student'. 'x' pairs with 'ü', written as 'u' after 'j, q, x, y'."
-        }
-      },
-      {
-        hanzi: "中国",
-        options: ["Zhōng guó", "Chōng guó", "Zhōng guǒ", "Zōng guó"],
-        answer: 0,
-        exp: {
-          id: "Nama negara Tiongkok. Huruf kapital menandakan nama diri; 'guó' bernada ke-2.",
-          en: "China. Capitalization marks a proper noun; 'guó' carries a 2nd tone."
-        }
-      },
-      {
-        hanzi: "学习",
-        options: ["xué xí", "xuě xì", "xué xī", "shué xí"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'belajar'. Keduanya memakai nada ke-2 (naik).",
-          en: "Means 'to study'. Both syllables take the 2nd (rising) tone."
-        }
-      },
-      {
-        hanzi: "吃饭",
-        options: ["chī fàn", "cī fàn", "chí fǎn", "chī fān"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'makan'. 'chī' nada ke-1 diikuti 'fàn' nada ke-4 (turun tajam).",
-          en: "Means 'to eat'. 1st tone 'chī' followed by 4th (falling) tone 'fàn'."
-        }
-      },
-      {
-        hanzi: "喝",
-        options: ["hē", "hé", "hě", "kē"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'minum'. Nada ke-1 datar tinggi.",
-          en: "Means 'to drink'. High-level 1st tone."
-        }
-      },
-      {
-        hanzi: "买",
-        options: ["mǎi", "mài", "mái", "bǎi"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'membeli'. Berbeda dengan 'mài' (nada ke-4) yang berarti 'menjual'.",
-          en: "Means 'to buy'. Contrasts with 'mài' (4th tone), which means 'to sell'."
-        }
-      },
-      {
-        hanzi: "钱",
-        options: ["qián", "qiǎn", "jián", "chán"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'uang'. 'q' adalah konsonan palatal berembus dengan nada ke-2.",
-          en: "Means 'money'. 'q' is an aspirated palatal consonant with a 2nd tone."
-        }
-      },
-      {
-        hanzi: "今天",
-        options: ["jīn tiān", "jǐn tiān", "qīn tiān", "jīn tián"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'hari ini'. Dua suku kata bernada ke-1 datar.",
-          en: "Means 'today'. Both syllables have a 1st level tone."
-        }
-      },
-      {
-        hanzi: "明天",
-        options: ["míng tiān", "mǐng tiān", "míng tiàn", "bíng tiān"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'besok'. Nada ke-2 pada 'míng' diikuti nada ke-1 pada 'tiān'.",
-          en: "Means 'tomorrow'. 2nd tone on 'míng' followed by 1st tone on 'tiān'."
-        }
-      },
-      {
-        hanzi: "火车",
-        options: ["huǒ chē", "huó chē", "huǒ cē", "fǔ chē"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'kereta api'. 'huǒ' (api, nada ke-3) + 'chē' (kendaraan, nada ke-1).",
-          en: "Means 'train'. 'huǒ' (fire, 3rd tone) + 'chē' (vehicle, 1st tone)."
-        }
-      },
-      {
-        hanzi: "飞机",
-        options: ["fēi jī", "féi jī", "fēi jí", "hēi jī"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'pesawat terbang'. Keduanya memakai nada ke-1.",
-          en: "Means 'airplane'. Both syllables carry a 1st tone."
-        }
-      },
-      {
-        hanzi: "喜欢",
-        options: ["xǐ huan", "xī huān", "shǐ huan", "xǐ huǎn"],
-        answer: 0,
-        exp: {
-          id: "Artinya 'suka'. 'xǐ' nada ke-3 diikuti 'huan' bernada netral.",
-          en: "Means 'to like'. 3rd tone 'xǐ' followed by neutral-tone 'huan'."
-        }
-      }
+      { pinyin: "nǐ hǎo", hanzi: "你好", options: ["Halo / Hello", "Terima kasih", "Sampai jumpa", "Maaf", "Selamat malam"], answer: 0, exp: { id: "Salam umum yang berarti halo.", en: "Standard greeting meaning hello." } },
+      { pinyin: "xiè xie", hanzi: "谢谢", options: ["Permisi", "Terima kasih", "Sama-sama", "Tolong", "Halo"], answer: 1, exp: { id: "Ungkapan rasa syukur/terima kasih.", en: "Expression of gratitude (thank you)." } },
+      { pinyin: "zài jiàn", hanzi: "再见", options: ["Selamat pagi", "Sampai jumpa", "Selamat datang", "Hati-hati", "Besok"], answer: 1, exp: { id: "Secara harfiah 'bertemu lagi', artinya sampai jumpa.", en: "Literally 'see again', meaning goodbye." } },
+      { pinyin: "shuǐ", hanzi: "水", options: ["Api", "Udara", "Air", "Tanah", "Batu"], answer: 2, exp: { id: "Kata benda dasar untuk air.", en: "Basic noun for water." } },
+      { pinyin: "chá", hanzi: "茶", options: ["Kopi", "Susu", "Jus", "Teh", "Sup"], answer: 3, exp: { id: "Minuman teh.", en: "Tea." } },
+      { pinyin: "shū", hanzi: "书", options: ["Meja", "Kursi", "Buku", "Pena", "Kertas"], answer: 2, exp: { id: "Buku atau bahan bacaan.", en: "Book." } },
+      { pinyin: "péng you", hanzi: "朋友", options: ["Keluarga", "Tetangga", "Rekan kerja", "Teman", "Tamu"], answer: 3, exp: { id: "Teman atau sahabat.", en: "Friend." } },
+      { pinyin: "lǎo shī", hanzi: "老师", options: ["Dokter", "Guru", "Siswa", "Sopir", "Hakim"], answer: 1, exp: { id: "Guru atau pengajar.", en: "Teacher." } },
+      { pinyin: "xué sheng", hanzi: "学生", options: ["Kepala sekolah", "Pustakawan", "Pelajar / Siswa", "Penulis", "Peneliti"], answer: 2, exp: { id: "Siswa atau mahasiswa.", en: "Student." } },
+      { pinyin: "Zhōng guó", hanzi: "中国", options: ["Jepang", "Korea", "Tiongkok / China", "Thailand", "Vietnam"], answer: 2, exp: { id: "Nama negara Tiongkok (China).", en: "China." } },
+      { pinyin: "xué xí", hanzi: "学习", options: ["Mengajar", "Belajar", "Menulis", "Membaca", "Menghafal"], answer: 1, exp: { id: "Kata kerja untuk belajar.", en: "Verb meaning to study or learn." } },
+      { pinyin: "chī fàn", hanzi: "吃饭", options: ["Minum kopi", "Tidur siang", "Makan (nasi)", "Memasak", "Berbelanja"], answer: 2, exp: { id: "Makan atau menyantap makanan utama.", en: "To eat a meal." } },
+      { pinyin: "hē", hanzi: "喝", options: ["Mengunyah", "Minum", "Mencicipi", "Menuang", "Menyimpan"], answer: 1, exp: { id: "Kata kerja untuk minum.", en: "Verb meaning to drink." } },
+      { pinyin: "mǎi", hanzi: "买", options: ["Menjual", "Membeli", "Meminjam", "Menukar", "Membayar"], answer: 1, exp: { id: "Membeli (lawan kata mài = menjual).", en: "To buy (contrasts with mài = to sell)." } },
+      { pinyin: "qián", hanzi: "钱", options: ["Waktu", "Harga", "Uang", "Diskon", "Struk"], answer: 2, exp: { id: "Uang atau mata uang.", en: "Money." } },
+      { pinyin: "jīn tiān", hanzi: "今天", options: ["Kemarin", "Besok", "Hari ini", "Minggu lalu", "Malam ini"], answer: 2, exp: { id: "Keterangan waktu untuk hari ini.", en: "Today." } },
+      { pinyin: "míng tiān", hanzi: "明天", options: ["Hari ini", "Besok", "Lusa", "Kemarin", "Tahun depan"], answer: 1, exp: { id: "Keterangan waktu untuk besok.", en: "Tomorrow." } },
+      { pinyin: "huǒ chē", hanzi: "火车", options: ["Kapal laut", "Bus kota", "Kereta api", "Sepeda", "Taksi"], answer: 2, exp: { id: "Kereta api (huǒ = api, chē = kendaraan).", en: "Train." } },
+      { pinyin: "fēi jī", hanzi: "飞机", options: ["Helikopter", "Pesawat terbang", "Roket", "Balon udara", "Drone"], answer: 1, exp: { id: "Pesawat terbang.", en: "Airplane." } },
+      { pinyin: "xǐ huan", hanzi: "喜欢", options: ["Membenci", "Takut", "Suka", "Bosan", "Ragu"], answer: 2, exp: { id: "Menyukai sesuatu atau seseorang.", en: "To like." } }
     ];
+
+    function defaultState() {
+      return {
+        lang: "id",
+        view: "quiz",
+        firstName: "",
+        lastName: "",
+        timerEnabled: false,
+        secondsPerQuestion: 15,
+        index: 0,
+        answers: {},
+        timeLeft: 15,
+        timerExpired: false,
+        completed: false,
+        recordedAttempt: false
+      };
+    }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { lang: "id", index: 0, answers: {}, showSummary: false };
-        const parsed = JSON.parse(raw);
-        return {
-          lang: parsed.lang === "en" ? "en" : "id",
-          index: Number.isInteger(parsed.index) ? Math.min(Math.max(parsed.index, 0), QUESTIONS.length - 1) : 0,
-          answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
-          showSummary: Boolean(parsed.showSummary)
-        };
+        const raw = localStorage.getItem(KEY_STATE);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
       } catch {
-        return { lang: "id", index: 0, answers: {}, showSummary: false };
+        return defaultState();
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(KEY_HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
       }
     }
 
     let state = loadState();
+    let history = loadHistory();
+    let intervalId = null;
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // Ignore storage quota/privacy errors
-      }
+      try { localStorage.setItem(KEY_STATE, JSON.stringify(state)); } catch {}
     }
 
-    function showToast(msg) {
+    function saveHistory() {
+      try { localStorage.setItem(KEY_HISTORY, JSON.stringify(history)); } catch {}
+    }
+
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function setLang(lang) {
-      state.lang = lang === "en" ? "en" : "id";
-      saveState();
-      render();
-    }
-
-    function clearStorageData() {
-      const t = I18N[state.lang];
-      if (!confirm(t.clearConfirm)) return;
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // Ignore
-      }
-      state = { lang: state.lang, index: 0, answers: {}, showSummary: false };
-      saveState();
-      render();
-      showToast(t.clearedToast);
-    }
-
-    function selectAnswer(optionIndex) {
-      if (state.answers[state.index] !== undefined) return;
-      state.answers[state.index] = optionIndex;
-      saveState();
-      render();
-    }
-
-    function goToQuestion(i) {
-      state.showSummary = false;
-      state.index = Math.min(Math.max(i, 0), QUESTIONS.length - 1);
-      saveState();
-      render();
-    }
-
-    function openSummary() {
-      state.showSummary = true;
-      saveState();
-      render();
-    }
-
-    function restartQuiz() {
-      state.answers = {};
-      state.index = 0;
-      state.showSummary = false;
-      saveState();
-      render();
+    function fullName() {
+      return `${state.firstName || ""} ${state.lastName || ""}`.trim();
     }
 
     function getStats() {
       const total = QUESTIONS.length;
       const entries = Object.entries(state.answers);
-      const answered = entries.length;
       let correct = 0;
-      for (const [idx, chosen] of entries) {
-        if (QUESTIONS[Number(idx)]?.answer === chosen) correct++;
+      for (const [k, v] of entries) {
+        if (QUESTIONS[Number(k)]?.answer === v) correct++;
       }
-      const accuracy = answered === 0 ? 0 : Math.round((correct / answered) * 100);
-      return { total, answered, correct, accuracy };
+      const answered = entries.length;
+      const accuracy = answered ? Math.round((correct / answered) * 100) : 0;
+      const pct = Math.round((correct / total) * 100);
+      return { total, answered, correct, accuracy, pct };
+    }
+
+    function stopTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!state.timerEnabled || state.view !== "quiz" || state.completed || state.timerExpired) return;
+      intervalId = setInterval(() => {
+        state.timeLeft -= 1;
+        if (state.timeLeft <= 0) {
+          if (state.index < QUESTIONS.length - 1) {
+            state.index += 1;
+            state.timeLeft = Number(state.secondsPerQuestion) || 15;
+            saveState();
+            render();
+          } else {
+            state.timeLeft = 0;
+            state.timerExpired = true;
+            stopTimer();
+            saveState();
+            render();
+          }
+        } else {
+          saveState();
+          renderTimerOnly();
+        }
+      }, 1000);
+    }
+
+    function renderTimerOnly() {
+      const vTimer = document.getElementById("vTimer");
+      const box = document.getElementById("timerStat");
+      if (!state.timerEnabled) {
+        vTimer.textContent = "OFF";
+        box.classList.remove("timer-alert");
+        return;
+      }
+      vTimer.textContent = `${state.timeLeft}s`;
+      box.classList.toggle("timer-alert", state.timeLeft <= 4 || state.timerExpired);
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+      render();
+    }
+
+    function switchView(view) {
+      state.view = view;
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function startQuiz() {
+      state.firstName = document.getElementById("firstName").value.trim();
+      state.lastName = document.getElementById("lastName").value.trim();
+      state.timerEnabled = document.getElementById("timerMode").value === "on";
+      state.secondsPerQuestion = Number(document.getElementById("secPerQ").value) || 15;
+      state.index = 0;
+      state.answers = {};
+      state.timeLeft = state.secondsPerQuestion;
+      state.timerExpired = false;
+      state.completed = false;
+      state.recordedAttempt = false;
+      state.view = "quiz";
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function chooseOption(idx) {
+      if (state.answers[state.index] !== undefined) return;
+      state.answers[state.index] = idx;
+      saveState();
+      render();
+    }
+
+    function moveQuestion(delta) {
+      if (state.timerExpired) return;
+      const next = state.index + delta;
+      if (next < 0 || next >= QUESTIONS.length) return;
+      state.index = next;
+      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function jumpTo(i) {
+      if (state.timerExpired) return;
+      state.index = i;
+      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      state.completed = true;
+      const stats = getStats();
+      if (!state.recordedAttempt) {
+        history.unshift({
+          id: Date.now(),
+          name: fullName() || "Anonymous",
+          score: stats.correct,
+          total: stats.total,
+          pct: stats.pct,
+          mode: state.timerEnabled ? `Timer (${state.secondsPerQuestion}s)` : "No Timer",
+          date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
+        });
+        saveHistory();
+        state.recordedAttempt = true;
+      }
+      saveState();
+      render();
+    }
+
+    function clearHistory() {
+      history = [];
+      saveHistory();
+      render();
+      toast(I18N[state.lang].cleared);
+    }
+
+    function clearAllStorage() {
+      const t = I18N[state.lang];
+      if (!confirm(t.confirmClear)) return;
+      stopTimer();
+      localStorage.removeItem(KEY_STATE);
+      localStorage.removeItem(KEY_HISTORY);
+      state = defaultState();
+      history = [];
+      render();
+      toast(t.cleared);
+    }
+
+    async function downloadCert(type) {
+      const t = I18N[state.lang];
+      if (!fullName()) {
+        toast(t.needName);
+        return;
+      }
+      const el = document.getElementById("certificateCard");
+      if (!el || !window.html2canvas) return;
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
+      if (type === "jpg") {
+        const a = document.createElement("a");
+        a.download = `certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}.jpg`;
+        a.href = canvas.toDataURL("image/jpeg", 0.95);
+        a.click();
+      } else {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width, canvas.height] });
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
+        pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}.pdf`);
+      }
     }
 
     function render() {
@@ -763,100 +943,184 @@
       const stats = getStats();
 
       document.documentElement.lang = state.lang;
-      document.getElementById("btnId").classList.toggle("active", state.lang === "id");
-      document.getElementById("btnEn").classList.toggle("active", state.lang === "en");
+      document.getElementById("langId").classList.toggle("active", state.lang === "id");
+      document.getElementById("langEn").classList.toggle("active", state.lang === "en");
 
-      document.getElementById("appTitle").textContent = t.title;
-      document.getElementById("appSubtitle").textContent = t.subtitle;
-      document.getElementById("btnClearStorage").textContent = t.clearStorage;
+      document.getElementById("tTitle").textContent = t.title;
+      document.getElementById("tSub").textContent = t.sub;
+      document.getElementById("btnHistory").textContent = `${t.history} (${history.length})`;
+      document.getElementById("btnCertTab").textContent = t.certTab;
+      document.getElementById("btnClear").textContent = t.clear;
 
-      document.getElementById("lblProgress").textContent = t.progress;
-      document.getElementById("lblScore").textContent = t.score;
-      document.getElementById("lblAccuracy").textContent = t.accuracy;
+      document.getElementById("lblFirst").textContent = t.first;
+      document.getElementById("lblLast").textContent = t.last;
+      document.getElementById("lblTimerMode").textContent = t.timerMode;
+      document.getElementById("optOff").textContent = t.timerOff;
+      document.getElementById("optOn").textContent = t.timerOn;
+      document.getElementById("lblSecPerQ").textContent = t.secPerQ;
+      document.getElementById("timerNote").textContent = t.timerNote;
+      document.getElementById("btnStart").textContent = t.start;
 
-      document.getElementById("valProgress").textContent = `${stats.answered} / ${stats.total}`;
-      document.getElementById("valScore").textContent = `${stats.correct}`;
-      document.getElementById("valAccuracy").textContent = `${stats.accuracy}%`;
-      document.getElementById("progressFill").style.width = `${(stats.answered / stats.total) * 100}%`;
+      document.getElementById("firstName").value = state.firstName;
+      document.getElementById("lastName").value = state.lastName;
+      document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
+      document.getElementById("secPerQ").value = String(state.secondsPerQuestion);
 
-      const card = document.getElementById("quizCard");
+      document.getElementById("kProg").textContent = t.kProg;
+      document.getElementById("kScore").textContent = t.kScore;
+      document.getElementById("kAcc").textContent = t.kAcc;
+      document.getElementById("kTimer").textContent = t.kTimer;
 
-      if (state.showSummary) {
-        const pct = Math.round((stats.correct / stats.total) * 100);
-        card.innerHTML = `
-          <div class="summary">
-            <h2>${t.summaryTitle}</h2>
-            <div class="score-big">${stats.correct} / ${stats.total}</div>
-            <p>${t.summaryDesc(stats.correct, stats.total, pct)}</p>
-            <div class="nav-row" style="justify-content:center;">
-              <button type="button" class="action-btn" onclick="goToQuestion(0)">${t.review}</button>
-              <button type="button" class="action-btn primary" onclick="restartQuiz()">${t.restart}</button>
+      document.getElementById("vProg").textContent = `${stats.answered} / ${stats.total}`;
+      document.getElementById("vScore").textContent = `${stats.correct}`;
+      document.getElementById("vAcc").textContent = `${stats.accuracy}%`;
+      document.getElementById("progBar").style.width = `${(stats.answered / stats.total) * 100}%`;
+      renderTimerOnly();
+
+      const main = document.getElementById("mainView");
+      const strip = document.getElementById("qStrip");
+
+      if (state.view === "history") {
+        strip.innerHTML = "";
+        const rows = history.length
+          ? history.map(h => `
+              <div class="history-item">
+                <div>
+                  <strong>${h.name}</strong><br />
+                  <small style="color:var(--muted);">${h.date} · ${h.mode}</small>
+                </div>
+                <strong>${h.score} / ${h.total} (${h.pct}%)</strong>
+              </div>
+            `).join("")
+          : `<p style="color:var(--muted);">${t.histEmpty}</p>`;
+
+        main.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="margin:0;">${t.histTitle}</h2>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn" onclick="switchView('quiz')">${t.backQuiz}</button>
+              <button type="button" class="btn danger" onclick="clearHistory()">${t.delHist}</button>
+            </div>
+          </div>
+          <div class="history-list">${rows}</div>
+        `;
+        return;
+      }
+
+      if (state.view === "certificate") {
+        strip.innerHTML = "";
+        const nameDisplay = fullName() || (state.lang === "id" ? "Nama Peserta" : "Participant Name");
+        const modeText = state.timerEnabled ? `Timer ${state.secondsPerQuestion}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer");
+        main.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="margin:0;">${t.certTitle}</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="switchView('quiz')">${t.backQuiz}</button>
+              <button type="button" class="btn primary" onclick="downloadCert('jpg')">${t.dlJpg}</button>
+              <button type="button" class="btn primary" onclick="downloadCert('pdf')">${t.dlPdf}</button>
+            </div>
+          </div>
+          <div class="cert-wrap">
+            <div class="certificate" id="certificateCard">
+              <div class="cert-top">
+                <span>${t.certHeading}</span>
+                <span>PINYIN · HSK</span>
+              </div>
+              <h2 class="cert-title">${t.title}</h2>
+              <p class="cert-sub">${t.certSub}</p>
+              <div style="font-size:0.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">${t.certParticipant}</div>
+              <div class="cert-name">${nameDisplay}</div>
+              <div class="cert-meta">
+                <div><strong>${t.certScoreLbl}:</strong> ${stats.correct} / ${stats.total} (${stats.pct}%)</div>
+                <div><strong>${t.certModeLbl}:</strong> ${modeText}</div>
+                <div><strong>${t.certDateLbl}:</strong> ${new Date().toLocaleDateString(state.lang === "id" ? "id-ID" : "en-US")}</div>
+              </div>
             </div>
           </div>
         `;
-      } else {
-        const q = QUESTIONS[state.index];
-        const chosen = state.answers[state.index];
-        const hasAnswered = chosen !== undefined;
-        const isCorrect = hasAnswered && chosen === q.answer;
-        const letters = ["A", "B", "C", "D"];
-
-        const optionsHtml = q.options.map((opt, idx) => {
-          let cls = "option-btn";
-          if (hasAnswered) {
-            if (idx === q.answer) cls += " correct";
-            else if (idx === chosen) cls += " wrong";
-          }
-          return `
-            <button type="button" class="${cls}" ${hasAnswered ? "disabled" : ""} onclick="selectAnswer(${idx})">
-              <span class="option-key">${letters[idx]}</span>
-              <span>${opt}</span>
-            </button>
-          `;
-        }).join("");
-
-        const expClass = hasAnswered ? (isCorrect ? "explanation show ok" : "explanation show bad") : "explanation";
-        const expHeading = isCorrect
-          ? t.correctLabel
-          : `${t.wrongLabel} · ${t.correctAnswerIs} <strong>${q.options[q.answer]}</strong>`;
-
-        const isLast = state.index === QUESTIONS.length - 1;
-        const nextBtn = isLast
-          ? `<button type="button" class="action-btn primary" onclick="openSummary()">${t.finish}</button>`
-          : `<button type="button" class="action-btn primary" onclick="goToQuestion(${state.index + 1})">${t.next}</button>`;
-
-        card.innerHTML = `
-          <div class="question-meta">
-            <span>${t.questionOf(state.index + 1, QUESTIONS.length)}</span>
-            <span class="pill">HSK 1–2</span>
-          </div>
-          <div class="prompt-box">
-            <div class="hanzi">${q.hanzi}</div>
-            <div class="prompt-sub">${t.promptHint}</div>
-          </div>
-          <div class="options">${optionsHtml}</div>
-          <div class="${expClass}">
-            <div class="exp-title">${expHeading}</div>
-            <div>${q.exp[state.lang]}</div>
-          </div>
-          <div class="nav-row">
-            <button type="button" class="action-btn" ${state.index === 0 ? "disabled" : ""} onclick="goToQuestion(${state.index - 1})">${t.prev}</button>
-            ${nextBtn}
-          </div>
-        `;
+        return;
       }
 
-      const jump = document.getElementById("questionJump");
-      jump.innerHTML = QUESTIONS.map((q, idx) => {
-        let cls = "q-dot";
-        if (!state.showSummary && idx === state.index) cls += " current";
-        const ans = state.answers[idx];
-        if (ans !== undefined) cls += ans === q.answer ? " done-ok" : " done-bad";
-        return `<button type="button" class="${cls}" onclick="goToQuestion(${idx})">${idx + 1}</button>`;
+      if (state.completed) {
+        strip.innerHTML = "";
+        main.innerHTML = `
+          <div style="text-align:center; padding:12px 0;">
+            <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
+            <div style="font-size:2.5rem; font-weight:800; color:var(--primary); margin:8px 0;">${stats.correct} / ${stats.total}</div>
+            <p style="color:var(--muted);">${t.sumSub(fullName() || "Participant", stats.correct, stats.total, stats.pct)}</p>
+            <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px;">
+              <button type="button" class="btn primary" onclick="switchView('certificate')">${t.goCert}</button>
+              <button type="button" class="btn" onclick="switchView('history')">${t.goHist}</button>
+              <button type="button" class="btn" onclick="startQuiz()">${t.retake}</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUESTIONS[state.index];
+      const chosen = state.answers[state.index];
+      const answered = chosen !== undefined;
+      const letters = ["A", "B", "C", "D", "E"];
+
+      const optsHtml = q.options.map((opt, idx) => {
+        let cls = "opt";
+        if (answered) {
+          if (idx === q.answer) cls += " correct";
+          else if (idx === chosen) cls += " wrong";
+        }
+        return `
+          <button type="button" class="${cls}" ${answered ? "disabled" : ""} onclick="chooseOption(${idx})">
+            <span class="key">${letters[idx]}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join("");
+
+      const expCls = answered ? (chosen === q.answer ? "explain show ok" : "explain show bad") : "explain";
+      const expHead = answered && chosen === q.answer
+        ? t.ok
+        : `${t.bad} · ${t.ansIs} <strong>${q.options[q.answer]}</strong>`;
+
+      const navLocked = state.timerExpired;
+
+      main.innerHTML = `
+        ${navLocked ? `<div class="banner-lock">${t.lockedBanner}</div>` : ""}
+        <div class="q-head">
+          <span>${t.qOf(state.index + 1, QUESTIONS.length)}</span>
+          <span class="badge">5 Choices</span>
+        </div>
+        <div class="prompt">
+          <div class="pinyin-main">${q.pinyin}</div>
+          <div class="hanzi-sub">${q.hanzi} · ${t.prompt}</div>
+        </div>
+        <div class="options">${optsHtml}</div>
+        <div class="${expCls}">
+          <div style="font-weight:700; margin-bottom:4px;">${expHead}</div>
+          <div>${q.exp[state.lang]}</div>
+        </div>
+        <div class="nav-bar">
+          <button type="button" class="btn" ${navLocked || state.index === 0 ? "disabled" : ""} onclick="moveQuestion(-1)">${t.prev}</button>
+          <div style="display:flex; gap:8px;">
+            ${state.index < QUESTIONS.length - 1
+              ? `<button type="button" class="btn primary" ${navLocked ? "disabled" : ""} onclick="moveQuestion(1)">${t.next}</button>`
+              : `<button type="button" class="btn primary" onclick="finishQuiz()">${t.finish}</button>`}
+          </div>
+        </div>
+      `;
+
+      strip.innerHTML = QUESTIONS.map((item, i) => {
+        let cls = "q-chip";
+        if (i === state.index) cls += " active";
+        if (state.answers[i] !== undefined) {
+          cls += state.answers[i] === item.answer ? " ok" : " bad";
+        }
+        return `<button type="button" class="${cls}" ${navLocked ? "disabled" : ""} onclick="jumpTo(${i})">${i + 1}</button>`;
       }).join("");
     }
 
     render();
+    startTimer();
   </script>
 </body>
 </html>
