@@ -144,14 +144,14 @@
 
     .setup-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
 
     .field label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
@@ -350,27 +350,54 @@
       margin-top: 20px;
     }
 
-    .q-strip {
+    /* Centered 5-number pagination with First & Last */
+    .pager-wrap {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
       gap: 6px;
-      margin-top: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .q-strip {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
     }
 
     .q-chip {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
+      color: var(--text);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
-    .q-chip.active { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .q-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .q-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .q-chip.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
     .q-chip.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+    .q-chip.active.ok, .q-chip.active.bad {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .banner-lock {
       background: var(--warn-bg);
@@ -391,13 +418,32 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 12px;
       padding: 14px 16px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface-2);
     }
+
+    .answered-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .ans-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .ans-tag.ok { color: var(--ok); border-color: #86efac; background: var(--ok-bg); }
+    .ans-tag.bad { color: var(--bad); border-color: #fca5a5; background: var(--bad-bg); }
 
     /* Modern Certificate */
     .cert-wrap {
@@ -568,14 +614,15 @@
     </div>
 
     <main class="panel" id="mainView"></main>
-    <nav class="q-strip" id="qStrip" aria-label="Question jump"></nav>
+    <nav class="pager-wrap" id="pagerWrap" aria-label="Question pagination"></nav>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY_STATE = "pinyin_meaning_quiz_state_v2";
-    const KEY_HISTORY = "pinyin_meaning_quiz_history_v2";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v3";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v3";
+    const KEY_IP = "pinyin_meaning_quiz_client_ip_v3";
 
     const I18N = {
       id: {
@@ -590,7 +637,7 @@
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Otomatis Pindah Soal)",
         secPerQ: "Durasi / Soal",
-        timerNote: "Jika timer aktif, soal berpindah otomatis; saat waktu habis, navigasi lanjut/mundur dikunci hingga sesi selesai.",
+        timerNote: "Jika timer aktif, soal berpindah otomatis; saat waktu habis, tombol Sebelumnya/Berikutnya dikunci.",
         start: "Mulai / Simpan Sesi",
         kProg: "Progres",
         kScore: "Skor",
@@ -603,8 +650,10 @@
         ansIs: "Jawaban tepat:",
         prev: "Sebelumnya",
         next: "Berikutnya",
+        firstBtn: "First",
+        lastBtn: "Last",
         finish: "Selesaikan & Simpan",
-        lockedBanner: "Waktu timer habis! Navigasi lanjut/mundur dikunci. Silakan selesaikan kuis atau cetak sertifikat.",
+        lockedBanner: "Waktu timer habis! Tombol Sebelumnya dan Berikutnya dikunci. Silakan selesaikan kuis atau cetak sertifikat.",
         sumTitle: "Hasil Kuis Selesai",
         sumSub: (name, s, n, p) => `${name} meraih skor ${s} / ${n} (${p}%). Hasil telah tercatat di histori.`,
         goCert: "Cetak Sertifikat",
@@ -613,6 +662,9 @@
         histTitle: "Riwayat Pengerjaan (Histori)",
         histEmpty: "Belum ada riwayat kuis tersimpan.",
         delHist: "Hapus Histori",
+        answeredLbl: "Soal terjawab",
+        noAnswered: "Belum ada soal terjawab",
+        ipLbl: "IP",
         certTitle: "Sertifikat Pencapaian",
         certHeading: "CERTIFICATE OF COMPLETION",
         certSub: "Atas penyelesaian Kuis Arti Kosakata Pinyin (20 Soal)",
@@ -623,8 +675,8 @@
         dlJpg: "Unduh JPG",
         dlPdf: "Unduh PDF",
         needName: "Isi First Name dan Last Name terlebih dahulu untuk sertifikat.",
-        confirmClear: "Hapus seluruh state, histori, dan data tersimpan di browser?",
-        cleared: "Storage berhasil dibersihkan.",
+        confirmClear: "Hapus seluruh state, histori, IP cache, dan data tersimpan di browser?",
+        cleared: "Storage & histori berhasil dibersihkan.",
         backQuiz: "Kembali ke Kuis"
       },
       en: {
@@ -639,7 +691,7 @@
         timerOff: "Off",
         timerOn: "On (Auto-Advance)",
         secPerQ: "Seconds / Question",
-        timerNote: "When enabled, questions auto-advance; once time expires, forward/backward navigation locks until completion.",
+        timerNote: "When enabled, questions auto-advance; once time expires, Previous/Next buttons are locked.",
         start: "Start / Save Session",
         kProg: "Progress",
         kScore: "Score",
@@ -652,8 +704,10 @@
         ansIs: "Correct answer:",
         prev: "Previous",
         next: "Next",
+        firstBtn: "First",
+        lastBtn: "Last",
         finish: "Finish & Save",
-        lockedBanner: "Timer expired! Forward/backward navigation is locked. Finish the quiz or print your certificate.",
+        lockedBanner: "Timer expired! Previous and Next buttons are locked. Finish the quiz or print your certificate.",
         sumTitle: "Quiz Completed",
         sumSub: (name, s, n, p) => `${name} scored ${s} / ${n} (${p}%). Recorded in history.`,
         goCert: "Print Certificate",
@@ -662,6 +716,9 @@
         histTitle: "Attempt History",
         histEmpty: "No quiz attempts saved yet.",
         delHist: "Clear History",
+        answeredLbl: "Answered questions",
+        noAnswered: "No questions answered",
+        ipLbl: "IP",
         certTitle: "Certificate Preview",
         certHeading: "CERTIFICATE OF COMPLETION",
         certSub: "For completing the Pinyin Meaning Quiz (20 Questions)",
@@ -672,8 +729,8 @@
         dlJpg: "Download JPG",
         dlPdf: "Download PDF",
         needName: "Enter First Name and Last Name first for the certificate.",
-        confirmClear: "Clear all saved quiz state, history, and local storage?",
-        cleared: "Storage cleared.",
+        confirmClear: "Clear all saved quiz state, history, IP cache, and local storage?",
+        cleared: "Storage & history cleared.",
         backQuiz: "Back to Quiz"
       }
     };
@@ -715,7 +772,7 @@
         timeLeft: 15,
         timerExpired: false,
         completed: false,
-        recordedAttempt: false
+        recordedAttemptId: null
       };
     }
 
@@ -740,7 +797,28 @@
 
     let state = loadState();
     let history = loadHistory();
+    let clientIp = localStorage.getItem(KEY_IP) || "Detecting...";
     let intervalId = null;
+
+    async function detectClientIp() {
+      if (localStorage.getItem(KEY_IP)) {
+        clientIp = localStorage.getItem(KEY_IP);
+        return;
+      }
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        if (!res.ok) throw new Error("ip");
+        const data = await res.json();
+        if (data && data.ip) {
+          clientIp = String(data.ip);
+          localStorage.setItem(KEY_IP, clientIp);
+          render();
+        }
+      } catch {
+        clientIp = "Unavailable (Offline/Blocked)";
+        render();
+      }
+    }
 
     function saveState() {
       try { localStorage.setItem(KEY_STATE, JSON.stringify(state)); } catch {}
@@ -762,17 +840,28 @@
       return `${state.firstName || ""} ${state.lastName || ""}`.trim();
     }
 
+    function getAnsweredDetails() {
+      const list = [];
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (state.answers[i] !== undefined) {
+          list.push({
+            num: i + 1,
+            pinyin: QUESTIONS[i].pinyin,
+            correct: state.answers[i] === QUESTIONS[i].answer
+          });
+        }
+      }
+      return list;
+    }
+
     function getStats() {
       const total = QUESTIONS.length;
-      const entries = Object.entries(state.answers);
-      let correct = 0;
-      for (const [k, v] of entries) {
-        if (QUESTIONS[Number(k)]?.answer === v) correct++;
-      }
-      const answered = entries.length;
+      const details = getAnsweredDetails();
+      const answered = details.length;
+      const correct = details.filter(d => d.correct).length;
       const accuracy = answered ? Math.round((correct / answered) * 100) : 0;
       const pct = Math.round((correct / total) * 100);
-      return { total, answered, correct, accuracy, pct };
+      return { total, answered, correct, accuracy, pct, details };
     }
 
     function stopTimer() {
@@ -842,7 +931,7 @@
       state.timeLeft = state.secondsPerQuestion;
       state.timerExpired = false;
       state.completed = false;
-      state.recordedAttempt = false;
+      state.recordedAttemptId = null;
       state.view = "quiz";
       saveState();
       render();
@@ -869,7 +958,7 @@
 
     function jumpTo(i) {
       if (state.timerExpired) return;
-      state.index = i;
+      state.index = Math.min(Math.max(i, 0), QUESTIONS.length - 1);
       if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
       saveState();
       render();
@@ -880,26 +969,35 @@
       stopTimer();
       state.completed = true;
       const stats = getStats();
-      if (!state.recordedAttempt) {
-        history.unshift({
-          id: Date.now(),
-          name: fullName() || "Anonymous",
-          score: stats.correct,
-          total: stats.total,
-          pct: stats.pct,
-          mode: state.timerEnabled ? `Timer (${state.secondsPerQuestion}s)` : "No Timer",
-          date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
-        });
-        saveHistory();
-        state.recordedAttempt = true;
-      }
+      const entry = {
+        id: state.recordedAttemptId || Date.now(),
+        name: fullName() || "Anonymous",
+        ip: clientIp,
+        answeredCount: stats.answered,
+        answeredNums: stats.details.map(d => d.num),
+        answeredDetails: stats.details,
+        score: stats.correct,
+        total: stats.total,
+        pct: stats.pct,
+        mode: state.timerEnabled ? `Timer (${state.secondsPerQuestion}s)` : "No Timer",
+        date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
+      };
+
+      const existingIdx = history.findIndex(h => h.id === entry.id);
+      if (existingIdx >= 0) history[existingIdx] = entry;
+      else history.unshift(entry);
+
+      state.recordedAttemptId = entry.id;
+      saveHistory();
       saveState();
       render();
     }
 
     function clearHistory() {
       history = [];
+      state.recordedAttemptId = null;
       saveHistory();
+      saveState();
       render();
       toast(I18N[state.lang].cleared);
     }
@@ -910,10 +1008,13 @@
       stopTimer();
       localStorage.removeItem(KEY_STATE);
       localStorage.removeItem(KEY_HISTORY);
+      localStorage.removeItem(KEY_IP);
       state = defaultState();
       history = [];
+      clientIp = "Detecting...";
       render();
       toast(t.cleared);
+      detectClientIp();
     }
 
     async function downloadCert(type) {
@@ -936,6 +1037,23 @@
         pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
         pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}.pdf`);
       }
+    }
+
+    function getVisibleWindow(current, total, windowSize = 5) {
+      const half = Math.floor(windowSize / 2);
+      let start = current - half;
+      let end = start + windowSize - 1;
+      if (start < 0) {
+        start = 0;
+        end = Math.min(total - 1, windowSize - 1);
+      }
+      if (end >= total) {
+        end = total - 1;
+        start = Math.max(0, end - windowSize + 1);
+      }
+      const arr = [];
+      for (let i = start; i <= end; i++) arr.push(i);
+      return arr;
     }
 
     function render() {
@@ -978,20 +1096,27 @@
       renderTimerOnly();
 
       const main = document.getElementById("mainView");
-      const strip = document.getElementById("qStrip");
+      const pager = document.getElementById("pagerWrap");
 
       if (state.view === "history") {
-        strip.innerHTML = "";
+        pager.innerHTML = "";
         const rows = history.length
-          ? history.map(h => `
-              <div class="history-item">
-                <div>
-                  <strong>${h.name}</strong><br />
-                  <small style="color:var(--muted);">${h.date} · ${h.mode}</small>
+          ? history.map(h => {
+              const details = Array.isArray(h.answeredDetails) ? h.answeredDetails : [];
+              const tags = details.length
+                ? details.map(d => `<span class="ans-tag ${d.correct ? "ok" : "bad"}">#${d.num} ${d.pinyin}</span>`).join("")
+                : `<span style="color:var(--muted); font-size:0.82rem;">${t.noAnswered}</span>`;
+              return `
+                <div class="history-item">
+                  <div style="flex:1; min-width:240px;">
+                    <strong>${h.name}</strong> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span><br />
+                    <small style="color:var(--muted);">${h.date} · ${h.mode} · ${t.answeredLbl}: ${h.answeredCount ?? details.length} / ${h.total}</small>
+                    <div class="answered-pills">${tags}</div>
+                  </div>
+                  <strong>${h.score} / ${h.total} (${h.pct}%)</strong>
                 </div>
-                <strong>${h.score} / ${h.total} (${h.pct}%)</strong>
-              </div>
-            `).join("")
+              `;
+            }).join("")
           : `<p style="color:var(--muted);">${t.histEmpty}</p>`;
 
         main.innerHTML = `
@@ -1008,7 +1133,7 @@
       }
 
       if (state.view === "certificate") {
-        strip.innerHTML = "";
+        pager.innerHTML = "";
         const nameDisplay = fullName() || (state.lang === "id" ? "Nama Peserta" : "Participant Name");
         const modeText = state.timerEnabled ? `Timer ${state.secondsPerQuestion}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer");
         main.innerHTML = `
@@ -1042,7 +1167,7 @@
       }
 
       if (state.completed) {
-        strip.innerHTML = "";
+        pager.innerHTML = "";
         main.innerHTML = `
           <div style="text-align:center; padding:12px 0;">
             <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
@@ -1109,7 +1234,9 @@
         </div>
       `;
 
-      strip.innerHTML = QUESTIONS.map((item, i) => {
+      const visibleWindow = getVisibleWindow(state.index, QUESTIONS.length, 5);
+      const chipsHtml = visibleWindow.map(i => {
+        const item = QUESTIONS[i];
         let cls = "q-chip";
         if (i === state.index) cls += " active";
         if (state.answers[i] !== undefined) {
@@ -1117,9 +1244,16 @@
         }
         return `<button type="button" class="${cls}" ${navLocked ? "disabled" : ""} onclick="jumpTo(${i})">${i + 1}</button>`;
       }).join("");
+
+      pager.innerHTML = `
+        <button type="button" class="q-chip" ${navLocked || state.index === 0 ? "disabled" : ""} onclick="jumpTo(0)">${t.firstBtn}</button>
+        <div class="q-strip">${chipsHtml}</div>
+        <button type="button" class="q-chip" ${navLocked || state.index === QUESTIONS.length - 1 ? "disabled" : ""} onclick="jumpTo(${QUESTIONS.length - 1})">${t.lastBtn}</button>
+      `;
     }
 
     render();
+    detectClientIp();
     startTimer();
   </script>
 </body>
