@@ -39,7 +39,7 @@
     }
 
     .app {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
       padding: clamp(14px, 3vw, 32px);
     }
@@ -108,14 +108,8 @@
       transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
-    .btn:hover:not(:disabled) {
-      background: var(--surface-2);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn.primary {
       background: var(--primary);
@@ -123,9 +117,7 @@
       color: #fff;
     }
 
-    .btn.primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
+    .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     .btn.danger {
       background: var(--bad-bg);
@@ -144,7 +136,7 @@
 
     .setup-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -232,11 +224,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 14px;
       font-size: 0.88rem;
       color: var(--muted);
     }
+
+    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .badge {
       background: var(--primary-soft);
@@ -257,16 +252,18 @@
     }
 
     .pinyin-main {
-      font-size: clamp(2rem, 6vw, 3.1rem);
+      font-size: clamp(1.45rem, 4.2vw, 2.55rem);
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
+      white-space: pre-line;
     }
 
     .hanzi-sub {
-      font-size: 1.2rem;
+      font-size: 1.08rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 8px;
+      white-space: pre-line;
     }
 
     .options {
@@ -290,7 +287,7 @@
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.14s, background 0.14s;
@@ -316,17 +313,8 @@
       flex-shrink: 0;
     }
 
-    .opt.correct {
-      border-color: var(--ok);
-      background: var(--ok-bg);
-      color: var(--ok);
-    }
-
-    .opt.wrong {
-      border-color: var(--bad);
-      background: var(--bad-bg);
-      color: var(--bad);
-    }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
 
     .explain {
       margin-top: 16px;
@@ -350,7 +338,6 @@
       margin-top: 20px;
     }
 
-    /* Centered 5-number pagination with First & Last */
     .pager-wrap {
       display: flex;
       justify-content: center;
@@ -360,12 +347,7 @@
       margin-top: 14px;
     }
 
-    .q-strip {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-    }
+    .q-strip { display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
 
     .q-chip {
       min-width: 38px;
@@ -380,24 +362,11 @@
       cursor: pointer;
     }
 
-    .q-chip:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .q-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
+    .q-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+    .q-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .q-chip.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
     .q-chip.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
-    .q-chip.active.ok, .q-chip.active.bad {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .q-chip.active.ok, .q-chip.active.bad { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .banner-lock {
       background: var(--warn-bg);
@@ -409,10 +378,7 @@
       margin-bottom: 14px;
     }
 
-    .history-list {
-      display: grid;
-      gap: 10px;
-    }
+    .history-list { display: grid; gap: 10px; }
 
     .history-item {
       display: flex;
@@ -426,12 +392,7 @@
       background: var(--surface-2);
     }
 
-    .answered-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 8px;
-    }
+    .answered-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 
     .ans-tag {
       font-size: 0.75rem;
@@ -445,20 +406,14 @@
     .ans-tag.ok { color: var(--ok); border-color: #86efac; background: var(--ok-bg); }
     .ans-tag.bad { color: var(--bad); border-color: #fca5a5; background: var(--bad-bg); }
 
-    /* Modern Certificate */
-    .cert-wrap {
-      overflow-x: auto;
-      padding: 6px 0 12px;
-    }
+    .cert-wrap { overflow-x: auto; padding: 6px 0 12px; }
 
     .certificate {
       width: 820px;
       min-width: 820px;
       padding: 46px 52px;
       border-radius: 20px;
-      background:
-        linear-gradient(135deg, rgba(29, 78, 216, 0.05), rgba(15, 23, 42, 0.02)),
-        #ffffff;
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.05), rgba(15, 23, 42, 0.02)), #ffffff;
       border: 2px solid #cbd5e1;
       position: relative;
       color: #0f172a;
@@ -484,18 +439,8 @@
       color: var(--primary);
     }
 
-    .cert-title {
-      margin: 24px 0 6px;
-      font-size: 2.2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .cert-sub {
-      color: var(--muted);
-      font-size: 1rem;
-      margin: 0 0 26px;
-    }
+    .cert-title { margin: 24px 0 6px; font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .cert-sub { color: var(--muted); font-size: 1rem; margin: 0 0 26px; }
 
     .cert-name {
       font-size: 2.4rem;
@@ -533,10 +478,7 @@
       z-index: 99;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -561,11 +503,19 @@
       <div class="setup-grid">
         <div class="field">
           <label for="firstName" id="lblFirst"></label>
-          <input type="text" id="firstName" placeholder="Budi / Alex" />
+          <input type="text" id="firstName" placeholder="Budi / Alex" oninput="handleNameInput()" />
         </div>
         <div class="field">
           <label for="lastName" id="lblLast"></label>
-          <input type="text" id="lastName" placeholder="Santoso / Chen" />
+          <input type="text" id="lastName" placeholder="Santoso / Chen" oninput="handleNameInput()" />
+        </div>
+        <div class="field">
+          <label for="categorySelect" id="lblCategory"></label>
+          <select id="categorySelect" onchange="handleCategoryChange()">
+            <option value="vocab" id="optVocab"></option>
+            <option value="story" id="optStory"></option>
+            <option value="poem" id="optPoem"></option>
+          </select>
         </div>
         <div class="field">
           <label for="timerMode" id="lblTimerMode"></label>
@@ -586,7 +536,7 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
         <small id="timerNote" style="color:var(--muted);"></small>
-        <button type="button" class="btn primary" id="btnStart" onclick="startQuiz()"></button>
+        <button type="button" class="btn primary" id="btnStart" onclick="startQuiz()" disabled></button>
       </div>
     </section>
 
@@ -620,31 +570,41 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY_STATE = "pinyin_meaning_quiz_state_v3";
-    const KEY_HISTORY = "pinyin_meaning_quiz_history_v3";
-    const KEY_IP = "pinyin_meaning_quiz_client_ip_v3";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v4";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v4";
+    const KEY_IP = "pinyin_meaning_quiz_client_ip_v4";
 
     const I18N = {
       id: {
-        title: "Kuis Arti Kosakata Pinyin",
-        sub: "20 soal arti Pinyin · 5 pilihan per soal · Mode timer otomatis · Riwayat & Sertifikat",
+        title: "Kuis Arti Kosakata, Cerita & Puisi Pinyin",
+        sub: "3 kategori × 20 soal · 5 pilihan per soal · Auto-histori + IP · Mode timer · Sertifikat",
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
-        first: "First Name (Nama Depan)",
-        last: "Last Name (Nama Belakang)",
+        first: "First Name (Nama Depan) *",
+        last: "Last Name (Nama Belakang) *",
+        category: "Kategori Soal",
+        catVocab: "Kosakata (20 Soal)",
+        catStory: "Cerita (20 Soal)",
+        catPoem: "Puisi (20 Soal)",
         timerMode: "Mode Timer",
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Otomatis Pindah Soal)",
         secPerQ: "Durasi / Soal",
-        timerNote: "Jika timer aktif, soal berpindah otomatis; saat waktu habis, tombol Sebelumnya/Berikutnya dikunci.",
+        timerNote: "Isi First & Last Name untuk mengaktifkan tombol Mulai. Setiap jawaban otomatis masuk ke histori beserta IP.",
         start: "Mulai / Simpan Sesi",
+        nameRequiredTitle: "Nama Wajib Diisi",
+        nameRequiredDesc: "Silakan isi First Name dan Last Name terlebih dahulu agar tombol Mulai aktif dan soal dapat dibuka.",
         kProg: "Progres",
         kScore: "Skor",
         kAcc: "Akurasi",
         kTimer: "Sisa Waktu",
         qOf: (i, n) => `Soal ${i} dari ${n}`,
-        prompt: "Apa arti dari kosakata Pinyin berikut?",
+        prompt: {
+          vocab: "Apa arti dari kosakata Pinyin berikut?",
+          story: "Apa makna utama dari cuplikan cerita Pinyin berikut?",
+          poem: "Apa arti atau pesan dari bait puisi Pinyin berikut?"
+        },
         ok: "Benar",
         bad: "Kurang tepat",
         ansIs: "Jawaban tepat:",
@@ -655,23 +615,24 @@
         finish: "Selesaikan & Simpan",
         lockedBanner: "Waktu timer habis! Tombol Sebelumnya dan Berikutnya dikunci. Silakan selesaikan kuis atau cetak sertifikat.",
         sumTitle: "Hasil Kuis Selesai",
-        sumSub: (name, s, n, p) => `${name} meraih skor ${s} / ${n} (${p}%). Hasil telah tercatat di histori.`,
+        sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat otomatis di histori beserta IP.`,
         goCert: "Cetak Sertifikat",
         goHist: "Lihat Histori",
-        retake: "Ulangi Kuis",
+        retake: "Ulangi Kategori",
         histTitle: "Riwayat Pengerjaan (Histori)",
         histEmpty: "Belum ada riwayat kuis tersimpan.",
         delHist: "Hapus Histori",
         answeredLbl: "Soal terjawab",
         noAnswered: "Belum ada soal terjawab",
+        autoTag: "Auto-saved",
         ipLbl: "IP",
         certTitle: "Sertifikat Pencapaian",
         certHeading: "CERTIFICATE OF COMPLETION",
-        certSub: "Atas penyelesaian Kuis Arti Kosakata Pinyin (20 Soal)",
+        certSub: (cat) => `Atas penyelesaian Kuis Pinyin — Kategori ${cat} (20 Soal)`,
         certParticipant: "Diberikan kepada",
         certScoreLbl: "Skor Akhir",
         certDateLbl: "Tanggal",
-        certModeLbl: "Mode",
+        certModeLbl: "Kategori & Mode",
         dlJpg: "Unduh JPG",
         dlPdf: "Unduh PDF",
         needName: "Isi First Name dan Last Name terlebih dahulu untuk sertifikat.",
@@ -680,25 +641,35 @@
         backQuiz: "Kembali ke Kuis"
       },
       en: {
-        title: "Pinyin Meaning Quiz",
-        sub: "20 Pinyin meaning questions · 5 choices each · Auto-advance timer · History & Certificate",
+        title: "Pinyin Vocabulary, Story & Poem Quiz",
+        sub: "3 categories × 20 questions · 5 choices each · Auto-history + IP · Timer · Certificate",
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
-        first: "First Name",
-        last: "Last Name",
+        first: "First Name *",
+        last: "Last Name *",
+        category: "Question Category",
+        catVocab: "Vocabulary (20 Qs)",
+        catStory: "Story (20 Qs)",
+        catPoem: "Poem (20 Qs)",
         timerMode: "Timer Mode",
         timerOff: "Off",
         timerOn: "On (Auto-Advance)",
         secPerQ: "Seconds / Question",
-        timerNote: "When enabled, questions auto-advance; once time expires, Previous/Next buttons are locked.",
+        timerNote: "Enter both First & Last Name to enable Start. Every answer auto-saves to history with IP.",
         start: "Start / Save Session",
+        nameRequiredTitle: "Name Required",
+        nameRequiredDesc: "Please enter both First Name and Last Name first to unlock Start and access the questions.",
         kProg: "Progress",
         kScore: "Score",
         kAcc: "Accuracy",
         kTimer: "Time Left",
         qOf: (i, n) => `Question ${i} of ${n}`,
-        prompt: "What is the meaning of this Pinyin vocabulary?",
+        prompt: {
+          vocab: "What is the meaning of this Pinyin vocabulary?",
+          story: "What is the main meaning of this Pinyin story excerpt?",
+          poem: "What is the meaning or message of this Pinyin poem line?"
+        },
         ok: "Correct",
         bad: "Incorrect",
         ansIs: "Correct answer:",
@@ -709,23 +680,24 @@
         finish: "Finish & Save",
         lockedBanner: "Timer expired! Previous and Next buttons are locked. Finish the quiz or print your certificate.",
         sumTitle: "Quiz Completed",
-        sumSub: (name, s, n, p) => `${name} scored ${s} / ${n} (${p}%). Recorded in history.`,
+        sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Auto-recorded in history with IP.`,
         goCert: "Print Certificate",
         goHist: "View History",
-        retake: "Retake Quiz",
+        retake: "Retake Category",
         histTitle: "Attempt History",
         histEmpty: "No quiz attempts saved yet.",
         delHist: "Clear History",
         answeredLbl: "Answered questions",
         noAnswered: "No questions answered",
+        autoTag: "Auto-saved",
         ipLbl: "IP",
         certTitle: "Certificate Preview",
         certHeading: "CERTIFICATE OF COMPLETION",
-        certSub: "For completing the Pinyin Meaning Quiz (20 Questions)",
+        certSub: (cat) => `For completing the Pinyin Quiz — ${cat} Category (20 Questions)`,
         certParticipant: "Awarded to",
         certScoreLbl: "Final Score",
         certDateLbl: "Date",
-        certModeLbl: "Mode",
+        certModeLbl: "Category & Mode",
         dlJpg: "Download JPG",
         dlPdf: "Download PDF",
         needName: "Enter First Name and Last Name first for the certificate.",
@@ -735,8 +707,13 @@
       }
     };
 
-    // 20 authentic Pinyin meaning questions, each with strictly 5 options
-    const QUESTIONS = [
+    const CATEGORY_LABELS = {
+      vocab: { id: "Kosakata", en: "Vocabulary" },
+      story: { id: "Cerita", en: "Story" },
+      poem: { id: "Puisi", en: "Poem" }
+    };
+
+    const VOCAB_QUESTIONS = [
       { pinyin: "nǐ hǎo", hanzi: "你好", options: ["Halo / Hello", "Terima kasih", "Sampai jumpa", "Maaf", "Selamat malam"], answer: 0, exp: { id: "Salam umum yang berarti halo.", en: "Standard greeting meaning hello." } },
       { pinyin: "xiè xie", hanzi: "谢谢", options: ["Permisi", "Terima kasih", "Sama-sama", "Tolong", "Halo"], answer: 1, exp: { id: "Ungkapan rasa syukur/terima kasih.", en: "Expression of gratitude (thank you)." } },
       { pinyin: "zài jiàn", hanzi: "再见", options: ["Selamat pagi", "Sampai jumpa", "Selamat datang", "Hati-hati", "Besok"], answer: 1, exp: { id: "Secara harfiah 'bertemu lagi', artinya sampai jumpa.", en: "Literally 'see again', meaning goodbye." } },
@@ -759,16 +736,70 @@
       { pinyin: "xǐ huan", hanzi: "喜欢", options: ["Membenci", "Takut", "Suka", "Bosan", "Ragu"], answer: 2, exp: { id: "Menyukai sesuatu atau seseorang.", en: "To like." } }
     ];
 
+    const STORY_QUESTIONS = [
+      { pinyin: "Tā zǎoshang qǐchuáng hòu hē le yī bēi rè chá.", hanzi: "他早上起床后喝了一杯热茶。", options: ["Ia minum secangkir teh hangat setelah bangun pagi.", "Ia tidur lagi setelah makan siang.", "Ia membeli payung di stasiun.", "Ia lupa membawa buku catatan.", "Ia menelpon dokter di malam hari."], answer: 0, exp: { id: "Kalimat cerita aktivitas pagi hari.", en: "Morning routine story sentence." } },
+      { pinyin: "Xiǎo Míng dài zhe sǎn zǒu chū mén.", hanzi: "小明带着伞走出门。", options: ["Xiao Ming tertidur di kelas.", "Xiao Ming keluar rumah membawa payung.", "Xiao Ming mencuci sepeda.", "Xiao Ming menulis surat cinta.", "Xiao Ming menutup jendela toko."], answer: 1, exp: { id: "Menunjukkan persiapan saat cuaca hujan.", en: "Shows preparing for rain." } },
+      { pinyin: "Wǒmen zài túshūguǎn kàn shū dào wǎnshang.", hanzi: "我们在图书馆看书到晚上。", options: ["Kami bermain bola di taman.", "Kami membaca buku di perpustakaan hingga malam.", "Kami memasak sup di dapur.", "Kami naik kapal ke pulau.", "Kami menonton film di bioskop."], answer: 1, exp: { id: "Cerita belajar bersama di perpustakaan.", en: "Studying together at the library." } },
+      { pinyin: "Māma zuò le hǎo chī de wǎncān děng bàba huíjiā.", hanzi: "妈妈做了好吃的晚餐等爸爸回家。", options: ["Ibu menyiapkan makan malam enak menunggu ayah pulang.", "Ibu pergi ke bandara pagi-pagi.", "Ibu menjual sepeda lamanya.", "Ibu lupa mematikan lampu.", "Ibu berlibur ke pegunungan."], answer: 0, exp: { id: "Suasana hangat keluarga di rumah.", en: "Warm family dinner scene." } },
+      { pinyin: "Nà zhī xiǎo māo zài yángtái shàng shuìjiào.", hanzi: "那只小猫在阳台上睡觉。", options: ["Kucing kecil itu tidur di balkon.", "Anjing itu menggonggong di jalan.", "Burung itu terbang ke atap.", "Ikan itu berenang di ember.", "Kucing itu mengejar mobil."], answer: 0, exp: { id: "Cuplikan cerita hewan peliharaan.", en: "Pet story excerpt." } },
+      { pinyin: "Lǎoshī gěi le tā yí gè wēixiào hé gǔlì.", hanzi: "老师给了他一个微笑和鼓励。", options: ["Guru memarahinya karena terlambat.", "Guru memberinya senyuman dan dorongan semangat.", "Guru menghapus papan tulis.", "Guru membatalkan ujian.", "Guru menutup pintu kelas."], answer: 1, exp: { id: "Momen penyemangat di sekolah.", en: "Encouraging school moment." } },
+      { pinyin: "Tāmen zài huǒchēzhàn xiàng hùxiāng dàobié.", hanzi: "他们在火车站向互相道别。", options: ["Mereka saling berpamitan di stasiun kereta.", "Mereka bertengkar di pasar.", "Mereka sarapan di pesawat.", "Mereka membeli tiket konser.", "Mereka menanam bunga di kebun."], answer: 0, exp: { id: "Adegan perpisahan perjalanan.", en: "Travel farewell scene." } },
+      { pinyin: "Yīnwei xià yǔ, bǐsài tuīchí le yì tiān.", hanzi: "因为下雨，比赛推迟了一天。", options: ["Karena hujan, pertandingan ditunda satu hari.", "Karena panas, toko tutup lebih awal.", "Karena macet, kereta berhenti.", "Karena salju, sekolah libur.", "Karena angin, lampu padam."], answer: 0, exp: { id: "Sebab-akibat dalam cerita.", en: "Cause and effect in a story." } },
+      { pinyin: "Wǒ zài lùbiān jiǎn dào le yī bǎ yàoshi.", hanzi: "我在路边捡到了一把钥匙。", options: ["Aku kehilangan dompet di bus.", "Aku menemukan kunci di pinggir jalan.", "Aku meminjam kamus teman.", "Aku membeli topi baru.", "Aku mengantar surat ke pos."], answer: 1, exp: { id: "Awal konflik kecil dalam cerita.", en: "Small plot hook." } },
+      { pinyin: "Tā bǎ shīwù jiāo gěi le jǐngchá jú.", hanzi: "他把失物交给了警察局。", options: ["Ia menyerahkan barang temuan ke kantor polisi.", "Ia menyembunyikan tas di lemari.", "Ia membuang tiket lama.", "Ia menukar sepatu di toko.", "Ia mengunci kamar tamu."], answer: 0, exp: { id: "Tindakan jujur tokoh cerita.", en: "Honest action by the character." } },
+      { pinyin: "Xiǎo Lì dì yī cì zuò fēijī hěn jǐnzhāng.", hanzi: "小丽第一次坐飞机很紧张。", options: ["Xiao Li sangat gugup pertama kali naik pesawat.", "Xiao Li tertidur pulas di kereta.", "Xiao Li kehujanan di taman.", "Xiao Li lupa membawa paspor.", "Xiao Li menang lomba lari."], answer: 0, exp: { id: "Perasaan tokoh saat perjalanan udara.", en: "Character emotion on a flight." } },
+      { pinyin: "Wǒmen zài shāntǐng lǐ kàn dào le rìchū.", hanzi: "我们在山亭里看到了日出。", options: ["Kami melihat matahari terbit di paviliun gunung.", "Kami menyelam di laut dalam.", "Kami berbelanja di mal.", "Kami menari di aula.", "Kami mengantre di bank."], answer: 0, exp: { id: "Momen puncak perjalanan wisata.", en: "Scenic trip highlight." } },
+      { pinyin: "Tā yòng yí nián shíjiān xué huì le Hànyǔ.", hanzi: "他用一年时间学会了汉语。", options: ["Ia belajar bahasa Mandarin selama satu tahun.", "Ia pindah kota setiap bulan.", "Ia berhenti bekerja di pabrik.", "Ia menulis tiga novel.", "Ia membeli dua rumah."], answer: 0, exp: { id: "Kisah ketekunan belajar.", en: "Story of study persistence." } },
+      { pinyin: "Gēge bāng mèimei xiū hǎo le zìxíngchē.", hanzi: "哥哥帮妹妹修好了自行车。", options: ["Kakak laki-laki membantu adik memperbaiki sepeda.", "Adik meminjamkan payung ke tetangga.", "Kakak memasak mie goreng.", "Ayah mencuci mobil.", "Nenek merajut syal."], answer: 0, exp: { id: "Kerja sama kakak beradik.", en: "Sibling cooperation." } },
+      { pinyin: "Yè wǎn, jiēshang liàng qǐ le nuǎnhuo de dēng.", hanzi: "夜晚，街上亮起了暖和的灯。", options: ["Malam hari, lampu hangat menyala di jalan.", "Pagi hari, embun turun di sawah.", "Siang hari, awan menutup matahari.", "Sore hari, angin kencang bertiup.", "Subuh hari, burung berkicau."], answer: 0, exp: { id: "Suasana kota di malam hari.", en: "Evening street atmosphere." } },
+      { pinyin: "Tā zài rìjìběn shàng xiě xià le xīn yuàn.", hanzi: "她在日记本上写下了新愿。", options: ["Ia menulis harapan baru di buku harian.", "Ia merobek halaman buku.", "Ia meminjam pensil warna.", "Ia mengunci kotak musik.", "Ia membaca koran pagi."], answer: 0, exp: { id: "Catatan harapan tokoh.", en: "Character's wish entry." } },
+      { pinyin: "Cūnminmen yìqǐ dǎsǎo le gōnggòng huāyuán.", hanzi: "村民们一起打扫了公共花园。", options: ["Warga desa bergotong royong membersihkan taman.", "Turis berkemah di tepi danau.", "Pedagang menutup lapak lebih awal.", "Anak-anak bermain layangan.", "Petani memanen jagung."], answer: 0, exp: { id: "Gotong royong dalam cerita.", en: "Community cleanup story." } },
+      { pinyin: "Dāng tā dǎkāi xìn, yǎnjing liàng le qǐlái.", hanzi: "当他打开信，眼睛亮了起来。", options: ["Saat membuka surat, matanya berbinar.", "Saat menutup pintu, ia menghela napas.", "Saat turun hujan, ia berlari.", "Saat makan siang, ia tertawa.", "Saat pulang kerja, ia lelah."], answer: 0, exp: { id: "Reaksi gembira saat menerima kabar.", en: "Joyful reaction to news." } },
+      { pinyin: "Lǎo rén zài shùxià gěi háizimen jiǎng gùshi.", hanzi: "老人在树下给孩子们讲故事。", options: ["Orang tua bercerita kepada anak-anak di bawah pohon.", "Dokter memeriksa pasien di ruang tamu.", "Sopir membersihkan kaca depan.", "Penjaga toko menghitung uang.", "Pelukis mencampur cat."], answer: 0, exp: { id: "Tradisi bertutur cerita.", en: "Storytelling tradition." } },
+      { pinyin: "Zài chūntiān, yuánzi lǐ de huā dōu kāi le.", hanzi: "在春天，院子里的花都开了。", options: ["Di musim semi, bunga di halaman bermekaran.", "Di musim dingin, daun berguguran.", "Di musim gugur, sungai membeku.", "Di musim panas, badai datang.", "Sepanjang tahun, langit gelap."], answer: 0, exp: { id: "Penutup cerita bernuansa harapan.", en: "Hopeful story ending." } }
+    ];
+
+    const POEM_QUESTIONS = [
+      { pinyin: "Chuáng qián míng yuè guāng, yí shì dì shàng shuāng.", hanzi: "床前明月光，疑是地上霜。", options: ["Cahaya bulan terang di depan ranjang, bagai embun beku.", "Matahari terbit di balik bukit batu.", "Angin malam menggugurkan bunga.", "Sungai mengalir tenang ke laut.", "Burung pulang saat senja."], answer: 0, exp: { id: "Bait terkenal Li Bai (Jing Ye Si).", en: "Famous line from Li Bai's Quiet Night Thought." } },
+      { pinyin: "Jǔ tóu wàng míng yuè, dī tóu sī gùxiāng.", hanzi: "举头望明月，低头思故乡。", options: ["Menengadah menatap bulan, menunduk merindukan kampung halaman.", "Berjalan jauh mengejar mimpi.", "Menyanyi di bawah hujan deras.", "Menulis surat di tepi danau.", "Menanti fajar di puncak menara."], answer: 0, exp: { id: "Rindu kampung halaman dalam puisi klasik.", en: "Homesickness in classical poetry." } },
+      { pinyin: "Chūn mián bù jué xiǎo, chùchù wén tí niǎo.", hanzi: "春眠不觉晓，处处闻啼鸟。", options: ["Tidur musim semi tak terasa fajar, terdengar kicau burung.", "Malam dingin tanpa bintang.", "Daun kering jatuh di atap.", "Ombak menghantam karang.", "Salju turun sepanjang hari."], answer: 0, exp: { id: "Awal puisi Chun Xiao (Meng Hao Ran).", en: "Opening of Meng Hao Ran's Spring Dawn." } },
+      { pinyin: "Yè lái fēng yǔ shēng, huā luò zhī duōshǎo.", hanzi: "夜来风雨声，花落知多少。", options: ["Malam terdengar angin dan hujan, entah berapa bunga gugur.", "Pagi cerah penuh tawa anak.", "Langit biru tanpa awan.", "Sungai membeku di musim dingin.", "Lampu kota menyala terang."], answer: 0, exp: { id: "Melankolia keindahan bunga yang gugur.", en: "Poetic reflection on fallen blossoms." } },
+      { pinyin: "Bái rì yī shān jìn, Huáng hé rù hǎi liú.", hanzi: "白日依山尽，黄河入海流。", options: ["Mentari tenggelam di balik gunung, Sungai Kuning mengalir ke laut.", "Awan putih melayang di angkasa.", "Angin bertiup di padang rumput.", "Bulan purnama di atas danau.", "Hujan membasahi hutan pinus."], answer: 0, exp: { id: "Panorama megah dalam puisi Wang Zhihuan.", en: "Grand scenery from Wang Zhihuan." } },
+      { pinyin: "Yù qióng qiān lǐ mù, gèng shàng yì céng lóu.", hanzi: "欲穷千里目，更上一层楼。", options: ["Ingin melihat sejauh seribu li, naiklah satu tingkat lagi.", "Ingin beristirahat, duduklah di tepi jalan.", "Ingin menulis syair, siapkan tinta.", "Ingin menyeberang, tunggu perahu.", "Ingin berteduh, cari pohon besar."], answer: 0, exp: { id: "Pesan filosofis tentang usaha dan perspektif.", en: "Philosophical call to rise higher." } },
+      { pinyin: "Hóng dòu shēng nán guó, chūn lái fā jǐ zhī.", hanzi: "红豆生南国，春来发几枝。", options: ["Biji saga tumbuh di selatan, bersemi saat musim semi.", "Teratai mekar di kolam batu.", "Bambu tumbuh di lereng curam.", "Pinus hijau di tengah salju.", "Mawar merah di balik pagar."], answer: 0, exp: { id: "Simbol cinta dan kerinduan (Wang Wei).", en: "Symbol of affection (Wang Wei)." } },
+      { pinyin: "Cǎi dé bǎi huā chéng mì hòu, wéi shuí xīn kǔ wéi shuí tián.", hanzi: "采得百花成蜜后，为谁辛苦为谁甜。", options: ["Setelah mengolah madu dari bunga, untuk siapa lelah dan manisnya.", "Mengejar kupu-kupu di padang.", "Menyiram taman setiap sore.", "Memetik buah di kebun.", "Menyimpan benih di lumbung."], answer: 0, exp: { id: "Refleksi pengorbanan dan hasil kerja.", en: "Reflection on labor and sweetness." } },
+      { pinyin: "Shān zhòng shuǐ fù yí lù wú, liǔ àn huā míng yòu yì cūn.", hanzi: "山重水复疑无路，柳暗花明又一村。", options: ["Tampak buntu di balik gunung & sungai, lalu muncul desa penuh bunga.", "Jalan lurus tanpa tikungan.", "Kabut tebal menutupi lembah.", "Malam gelap tanpa pelita.", "Angin kencang merobohkan pagar."], answer: 0, exp: { id: "Harapan baru di balik kesulitan (Lu You).", en: "Hope after a dead end (Lu You)." } },
+      { pinyin: "Qīng míng shí jié yǔ fēn fēn, lù shàng xíng rén yù duàn hún.", hanzi: "清明时节雨纷纷，路上行人欲断魂。", options: ["Saat Qingming gerimis turun, pejalan diliputi haru.", "Saat panen tiba, desa bersorak.", "Saat festival lentera, langit bersinar.", "Saat fajar menyingsing, embun menetes.", "Saat senja tiba, angin mereda."], answer: 0, exp: { id: "Nuansa sendu di hari Qingming (Du Mu).", en: "Melancholic Qingming mood (Du Mu)." } },
+      { pinyin: "Méi huā xiāng zì kǔ hán lái.", hanzi: "梅花香自苦寒来。", options: ["Harum bunga plum lahir dari dingin yang pahit.", "Bunga mawar mekar di musim panas.", "Pohon cemara tumbuh di pantai.", "Daun teratai layu di senja.", "Angin lembut membawa awan."], answer: 0, exp: { id: "Ketangguhan dalam ujian hidup.", en: "Resilience forged by hardship." } },
+      { pinyin: "Zài jiàn Kāngqiáo, bù qīngcǎo de dìfang.", hanzi: "再见康桥，不青草的地方。", options: ["Selamat tinggal Cam, di tempat rumput hijau.", "Selamat datang di kota pelabuhan.", "Menanti kereta di peron.", "Menyusuri jembatan kayu.", "Menyapa angin di lembah."], answer: 0, exp: { id: "Nuansa puisi modern Xu Zhimo.", en: "Modern poem imagery by Xu Zhimo." } },
+      { pinyin: "Fēng chuī cǎo dī jiàn niú yáng.", hanzi: "风吹草低见牛羊。", options: ["Angin meniup rumput hingga tampak sapi dan domba.", "Hujan deras menenggelamkan sawah.", "Kabut menutupi puncak gunung.", "Ombak menyapu pasir putih.", "Bintang jatuh di malam sepi."], answer: 0, exp: { id: "Hamparan padang rumput yang luas.", en: "Vast grassland imagery." } },
+      { pinyin: "Dōng fēng yè fàng huā qiān shù.", hanzi: "东风夜放花千树。", options: ["Angin timur malam menyalakan ribuan cahaya bunga/lentera.", "Salju turun memutihkan atap.", "Daun gugur diterpa badai.", "Sungai tenang di bawah kabut.", "Embun pagi di daun teh."], answer: 0, exp: { id: "Kemeriahan malam festival lentera.", en: "Festive lantern night imagery." } },
+      { pinyin: "Wèn qú nǎ dé qīng rú xǔ, wéi yǒu yuán tóu huó shuǐ lái.", hanzi: "问渠哪得清如许，为有源头活水来。", options: ["Mengapa kolam begitu jernih? Karena ada aliran air segar dari hulu.", "Mengapa langit begitu luas? Karena tanpa awan.", "Mengapa malam begitu sunyi? Karena semua tidur.", "Mengapa angin bertiup? Karena musim berganti.", "Mengapa bunga layu? Karena kemarau."], answer: 0, exp: { id: "Makna pembaruan ilmu yang berkelanjutan.", en: "Continuous renewal of knowledge." } },
+      { pinyin: "Míng yuè jǐ shí yǒu, bǎ tiān wèn qīng tiān.", hanzi: "明月几时有，把酒问青天。", options: ["Sejak kapan ada bulan terang, mengangkat cawan bertanya ke langit.", "Menyusun bintang di atas bukit.", "Menghitung perahu di teluk.", "Menyanyi di tepi api unggun.", "Menulis sajak di atas batu."], answer: 0, exp: { id: "Puisi Su Shi yang penuh perenungan.", en: "Contemplative line by Su Shi." } },
+      { pinyin: "Qīng shān yī dù yún chū xiù, míng yuè liǎng qiān lǐ xiāng suí.", hanzi: "青山一度云出岫，明月两千里相随。", options: ["Awan keluar dari gunung, bulan menemani ribuan li.", "Hujan turun di lembah sunyi.", "Angin membawa daun ke sungai.", "Fajar menyinari menara tua.", "Salju menyelimuti jalan setapak."], answer: 0, exp: { id: "Keindahan alam yang menemani perjalanan.", en: "Nature accompanying a journey." } },
+      { pinyin: "Lǜ yì nóng yīn wǔ yuè tiān.", hanzi: "绿意浓阴五岳天。", options: ["Rindang hijau menaungi langit di bulan kelima.", "Pasir emas berkilau di gurun.", "Langit senja berwarna jingga.", "Es mencair di puncak gunung.", "Angin laut berembus pelan."], answer: 0, exp: { id: "Kesegaran musim panas dalam puisi.", en: "Lush summer shade imagery." } },
+      { pinyin: "Rén yǒu bēi huān lí hé, yuè yǒu yīn qíng yuán quē.", hanzi: "人有悲欢离合，月有阴晴圆缺。", options: ["Manusia alami suka-duka & temu-pisah, bulan ada terang-gerhana.", "Musim berganti tanpa henti.", "Sungai mengalir ke arah yang sama.", "Bunga mekar lalu layu.", "Angin berembus dari timur."], answer: 0, exp: { id: "Filosofi menerima pasang surut kehidupan.", en: "Accepting life's cycles like the moon." } },
+      { pinyin: "Qiū fēng qīng fú luò yè guī.", hanzi: "秋风轻拂落叶归。", options: ["Angin gugur membelai daun jatuh kembali ke tanah.", "Embrio bunga tumbuh di balik salju.", "Mentari pagi membangunkan kota.", "Ombak berkejaran di pantai.", "Lentera terbang ke angkasa."], answer: 0, exp: { id: "Penutup syair musim gugur yang damai.", en: "Peaceful autumn closing line." } }
+    ];
+
+    const QUESTION_BANKS = {
+      vocab: VOCAB_QUESTIONS,
+      story: STORY_QUESTIONS,
+      poem: POEM_QUESTIONS
+    };
+
     function defaultState() {
       return {
         lang: "id",
         view: "quiz",
+        category: "vocab",
         firstName: "",
         lastName: "",
+        sessionStarted: false,
         timerEnabled: false,
         secondsPerQuestion: 15,
         index: 0,
-        answers: {},
+        answersByCat: { vocab: {}, story: {}, poem: {} },
         timeLeft: 15,
         timerExpired: false,
         completed: false,
@@ -780,7 +811,16 @@
       try {
         const raw = localStorage.getItem(KEY_STATE);
         if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          answersByCat: {
+            vocab: (parsed.answersByCat && parsed.answersByCat.vocab) || {},
+            story: (parsed.answersByCat && parsed.answersByCat.story) || {},
+            poem: (parsed.answersByCat && parsed.answersByCat.poem) || {}
+          }
+        };
       } catch {
         return defaultState();
       }
@@ -840,23 +880,42 @@
       return `${state.firstName || ""} ${state.lastName || ""}`.trim();
     }
 
-    function getAnsweredDetails() {
+    function hasValidName() {
+      return Boolean((state.firstName || "").trim() && (state.lastName || "").trim());
+    }
+
+    function currentQuestions() {
+      return QUESTION_BANKS[state.category] || VOCAB_QUESTIONS;
+    }
+
+    function currentAnswers() {
+      return state.answersByCat[state.category] || {};
+    }
+
+    function categoryLabel(cat = state.category, lang = state.lang) {
+      return (CATEGORY_LABELS[cat] && CATEGORY_LABELS[cat][lang]) || cat;
+    }
+
+    function getAnsweredDetails(cat = state.category) {
+      const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
+      const ans = state.answersByCat[cat] || {};
       const list = [];
-      for (let i = 0; i < QUESTIONS.length; i++) {
-        if (state.answers[i] !== undefined) {
+      for (let i = 0; i < bank.length; i++) {
+        if (ans[i] !== undefined) {
           list.push({
             num: i + 1,
-            pinyin: QUESTIONS[i].pinyin,
-            correct: state.answers[i] === QUESTIONS[i].answer
+            pinyin: bank[i].pinyin,
+            correct: ans[i] === bank[i].answer
           });
         }
       }
       return list;
     }
 
-    function getStats() {
-      const total = QUESTIONS.length;
-      const details = getAnsweredDetails();
+    function getStats(cat = state.category) {
+      const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
+      const total = bank.length;
+      const details = getAnsweredDetails(cat);
       const answered = details.length;
       const correct = details.filter(d => d.correct).length;
       const accuracy = answered ? Math.round((correct / answered) * 100) : 0;
@@ -873,11 +932,12 @@
 
     function startTimer() {
       stopTimer();
-      if (!state.timerEnabled || state.view !== "quiz" || state.completed || state.timerExpired) return;
+      if (!state.sessionStarted || !hasValidName() || !state.timerEnabled || state.view !== "quiz" || state.completed || state.timerExpired) return;
+      const bank = currentQuestions();
       intervalId = setInterval(() => {
         state.timeLeft -= 1;
         if (state.timeLeft <= 0) {
-          if (state.index < QUESTIONS.length - 1) {
+          if (state.index < bank.length - 1) {
             state.index += 1;
             state.timeLeft = Number(state.secondsPerQuestion) || 15;
             saveState();
@@ -908,6 +968,37 @@
       box.classList.toggle("timer-alert", state.timeLeft <= 4 || state.timerExpired);
     }
 
+    function handleNameInput() {
+      state.firstName = document.getElementById("firstName").value;
+      state.lastName = document.getElementById("lastName").value;
+      if (!hasValidName()) {
+        state.sessionStarted = false;
+        stopTimer();
+      }
+      saveState();
+      syncStartButton();
+      if (state.sessionStarted === false && state.view === "quiz") {
+        renderMainOnly();
+      }
+    }
+
+    function handleCategoryChange() {
+      state.category = document.getElementById("categorySelect").value;
+      state.index = 0;
+      state.timeLeft = state.secondsPerQuestion;
+      state.timerExpired = false;
+      state.completed = false;
+      state.recordedAttemptId = null;
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function syncStartButton() {
+      const btn = document.getElementById("btnStart");
+      btn.disabled = !hasValidName();
+    }
+
     function setLang(lang) {
       state.lang = lang;
       saveState();
@@ -924,10 +1015,16 @@
     function startQuiz() {
       state.firstName = document.getElementById("firstName").value.trim();
       state.lastName = document.getElementById("lastName").value.trim();
+      if (!hasValidName()) {
+        toast(I18N[state.lang].nameRequiredDesc);
+        return;
+      }
+      state.category = document.getElementById("categorySelect").value;
       state.timerEnabled = document.getElementById("timerMode").value === "on";
       state.secondsPerQuestion = Number(document.getElementById("secPerQ").value) || 15;
+      state.sessionStarted = true;
       state.index = 0;
-      state.answers = {};
+      state.answersByCat[state.category] = {};
       state.timeLeft = state.secondsPerQuestion;
       state.timerExpired = false;
       state.completed = false;
@@ -938,48 +1035,22 @@
       startTimer();
     }
 
-    function chooseOption(idx) {
-      if (state.answers[state.index] !== undefined) return;
-      state.answers[state.index] = idx;
-      saveState();
-      render();
-    }
-
-    function moveQuestion(delta) {
-      if (state.timerExpired) return;
-      const next = state.index + delta;
-      if (next < 0 || next >= QUESTIONS.length) return;
-      state.index = next;
-      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
-      saveState();
-      render();
-      startTimer();
-    }
-
-    function jumpTo(i) {
-      if (state.timerExpired) return;
-      state.index = Math.min(Math.max(i, 0), QUESTIONS.length - 1);
-      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
-      saveState();
-      render();
-      startTimer();
-    }
-
-    function finishQuiz() {
-      stopTimer();
-      state.completed = true;
-      const stats = getStats();
+    function recordAttemptToHistory(isCompleted) {
+      if (!hasValidName()) return;
+      const stats = getStats(state.category);
       const entry = {
         id: state.recordedAttemptId || Date.now(),
-        name: fullName() || "Anonymous",
+        name: fullName(),
         ip: clientIp,
+        category: state.category,
+        categoryLabel: categoryLabel(state.category, state.lang),
         answeredCount: stats.answered,
-        answeredNums: stats.details.map(d => d.num),
         answeredDetails: stats.details,
         score: stats.correct,
         total: stats.total,
         pct: stats.pct,
         mode: state.timerEnabled ? `Timer (${state.secondsPerQuestion}s)` : "No Timer",
+        status: isCompleted ? "completed" : "auto-saved",
         date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
       };
 
@@ -989,6 +1060,46 @@
 
       state.recordedAttemptId = entry.id;
       saveHistory();
+      saveState();
+    }
+
+    function chooseOption(idx) {
+      if (!state.sessionStarted || !hasValidName()) return;
+      const ans = currentAnswers();
+      if (ans[state.index] !== undefined) return;
+      ans[state.index] = idx;
+      state.answersByCat[state.category] = ans;
+      saveState();
+      recordAttemptToHistory(false);
+      render();
+    }
+
+    function moveQuestion(delta) {
+      if (state.timerExpired) return;
+      const bank = currentQuestions();
+      const next = state.index + delta;
+      if (next < 0 || next >= bank.length) return;
+      state.index = next;
+      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function jumpTo(i) {
+      if (state.timerExpired) return;
+      const bank = currentQuestions();
+      state.index = Math.min(Math.max(i, 0), bank.length - 1);
+      if (state.timerEnabled) state.timeLeft = state.secondsPerQuestion;
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      state.completed = true;
+      recordAttemptToHistory(true);
       saveState();
       render();
     }
@@ -1019,7 +1130,7 @@
 
     async function downloadCert(type) {
       const t = I18N[state.lang];
-      if (!fullName()) {
+      if (!hasValidName()) {
         toast(t.needName);
         return;
       }
@@ -1028,14 +1139,14 @@
       const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
       if (type === "jpg") {
         const a = document.createElement("a");
-        a.download = `certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}.jpg`;
+        a.download = `certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}.jpg`;
         a.href = canvas.toDataURL("image/jpeg", 0.95);
         a.click();
       } else {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width, canvas.height] });
         pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
-        pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}.pdf`);
+        pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}.pdf`);
       }
     }
 
@@ -1056,45 +1167,9 @@
       return arr;
     }
 
-    function render() {
+    function renderMainOnly() {
       const t = I18N[state.lang];
-      const stats = getStats();
-
-      document.documentElement.lang = state.lang;
-      document.getElementById("langId").classList.toggle("active", state.lang === "id");
-      document.getElementById("langEn").classList.toggle("active", state.lang === "en");
-
-      document.getElementById("tTitle").textContent = t.title;
-      document.getElementById("tSub").textContent = t.sub;
-      document.getElementById("btnHistory").textContent = `${t.history} (${history.length})`;
-      document.getElementById("btnCertTab").textContent = t.certTab;
-      document.getElementById("btnClear").textContent = t.clear;
-
-      document.getElementById("lblFirst").textContent = t.first;
-      document.getElementById("lblLast").textContent = t.last;
-      document.getElementById("lblTimerMode").textContent = t.timerMode;
-      document.getElementById("optOff").textContent = t.timerOff;
-      document.getElementById("optOn").textContent = t.timerOn;
-      document.getElementById("lblSecPerQ").textContent = t.secPerQ;
-      document.getElementById("timerNote").textContent = t.timerNote;
-      document.getElementById("btnStart").textContent = t.start;
-
-      document.getElementById("firstName").value = state.firstName;
-      document.getElementById("lastName").value = state.lastName;
-      document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
-      document.getElementById("secPerQ").value = String(state.secondsPerQuestion);
-
-      document.getElementById("kProg").textContent = t.kProg;
-      document.getElementById("kScore").textContent = t.kScore;
-      document.getElementById("kAcc").textContent = t.kAcc;
-      document.getElementById("kTimer").textContent = t.kTimer;
-
-      document.getElementById("vProg").textContent = `${stats.answered} / ${stats.total}`;
-      document.getElementById("vScore").textContent = `${stats.correct}`;
-      document.getElementById("vAcc").textContent = `${stats.accuracy}%`;
-      document.getElementById("progBar").style.width = `${(stats.answered / stats.total) * 100}%`;
-      renderTimerOnly();
-
+      const stats = getStats(state.category);
       const main = document.getElementById("mainView");
       const pager = document.getElementById("pagerWrap");
 
@@ -1106,10 +1181,12 @@
               const tags = details.length
                 ? details.map(d => `<span class="ans-tag ${d.correct ? "ok" : "bad"}">#${d.num} ${d.pinyin}</span>`).join("")
                 : `<span style="color:var(--muted); font-size:0.82rem;">${t.noAnswered}</span>`;
+              const catText = h.categoryLabel || categoryLabel(h.category || "vocab", state.lang);
+              const statusBadge = h.status === "completed" ? "" : ` · <span class="badge">${t.autoTag}</span>`;
               return `
                 <div class="history-item">
                   <div style="flex:1; min-width:240px;">
-                    <strong>${h.name}</strong> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span><br />
+                    <strong>${h.name}</strong> · <span class="badge">${catText}</span> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span>${statusBadge}<br />
                     <small style="color:var(--muted);">${h.date} · ${h.mode} · ${t.answeredLbl}: ${h.answeredCount ?? details.length} / ${h.total}</small>
                     <div class="answered-pills">${tags}</div>
                   </div>
@@ -1135,7 +1212,8 @@
       if (state.view === "certificate") {
         pager.innerHTML = "";
         const nameDisplay = fullName() || (state.lang === "id" ? "Nama Peserta" : "Participant Name");
-        const modeText = state.timerEnabled ? `Timer ${state.secondsPerQuestion}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer");
+        const catText = categoryLabel(state.category, state.lang);
+        const modeText = `${catText} · ${state.timerEnabled ? `Timer ${state.secondsPerQuestion}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer")}`;
         main.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2 style="margin:0;">${t.certTitle}</h2>
@@ -1149,10 +1227,10 @@
             <div class="certificate" id="certificateCard">
               <div class="cert-top">
                 <span>${t.certHeading}</span>
-                <span>PINYIN · HSK</span>
+                <span>PINYIN · ${catText.toUpperCase()}</span>
               </div>
               <h2 class="cert-title">${t.title}</h2>
-              <p class="cert-sub">${t.certSub}</p>
+              <p class="cert-sub">${t.certSub(catText)}</p>
               <div style="font-size:0.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">${t.certParticipant}</div>
               <div class="cert-name">${nameDisplay}</div>
               <div class="cert-meta">
@@ -1166,13 +1244,25 @@
         return;
       }
 
+      if (!state.sessionStarted || !hasValidName()) {
+        pager.innerHTML = "";
+        main.innerHTML = `
+          <div class="banner-lock" style="margin-bottom:0;">
+            <div style="font-size:1rem; margin-bottom:4px;">${t.nameRequiredTitle}</div>
+            <div style="font-weight:500;">${t.nameRequiredDesc}</div>
+          </div>
+        `;
+        return;
+      }
+
       if (state.completed) {
         pager.innerHTML = "";
+        const catText = categoryLabel(state.category, state.lang);
         main.innerHTML = `
           <div style="text-align:center; padding:12px 0;">
             <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
             <div style="font-size:2.5rem; font-weight:800; color:var(--primary); margin:8px 0;">${stats.correct} / ${stats.total}</div>
-            <p style="color:var(--muted);">${t.sumSub(fullName() || "Participant", stats.correct, stats.total, stats.pct)}</p>
+            <p style="color:var(--muted);">${t.sumSub(fullName(), catText, stats.correct, stats.total, stats.pct)}</p>
             <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px;">
               <button type="button" class="btn primary" onclick="switchView('certificate')">${t.goCert}</button>
               <button type="button" class="btn" onclick="switchView('history')">${t.goHist}</button>
@@ -1183,8 +1273,9 @@
         return;
       }
 
-      const q = QUESTIONS[state.index];
-      const chosen = state.answers[state.index];
+      const bank = currentQuestions();
+      const q = bank[state.index];
+      const chosen = currentAnswers()[state.index];
       const answered = chosen !== undefined;
       const letters = ["A", "B", "C", "D", "E"];
 
@@ -1208,16 +1299,20 @@
         : `${t.bad} · ${t.ansIs} <strong>${q.options[q.answer]}</strong>`;
 
       const navLocked = state.timerExpired;
+      const catText = categoryLabel(state.category, state.lang);
 
       main.innerHTML = `
         ${navLocked ? `<div class="banner-lock">${t.lockedBanner}</div>` : ""}
         <div class="q-head">
-          <span>${t.qOf(state.index + 1, QUESTIONS.length)}</span>
-          <span class="badge">5 Choices</span>
+          <span>${t.qOf(state.index + 1, bank.length)}</span>
+          <div class="badge-group">
+            <span class="badge">${catText}</span>
+            <span class="badge">5 Choices</span>
+          </div>
         </div>
         <div class="prompt">
           <div class="pinyin-main">${q.pinyin}</div>
-          <div class="hanzi-sub">${q.hanzi} · ${t.prompt}</div>
+          <div class="hanzi-sub">${q.hanzi} · ${t.prompt[state.category]}</div>
         </div>
         <div class="options">${optsHtml}</div>
         <div class="${expCls}">
@@ -1227,20 +1322,20 @@
         <div class="nav-bar">
           <button type="button" class="btn" ${navLocked || state.index === 0 ? "disabled" : ""} onclick="moveQuestion(-1)">${t.prev}</button>
           <div style="display:flex; gap:8px;">
-            ${state.index < QUESTIONS.length - 1
+            ${state.index < bank.length - 1
               ? `<button type="button" class="btn primary" ${navLocked ? "disabled" : ""} onclick="moveQuestion(1)">${t.next}</button>`
               : `<button type="button" class="btn primary" onclick="finishQuiz()">${t.finish}</button>`}
           </div>
         </div>
       `;
 
-      const visibleWindow = getVisibleWindow(state.index, QUESTIONS.length, 5);
+      const visibleWindow = getVisibleWindow(state.index, bank.length, 5);
       const chipsHtml = visibleWindow.map(i => {
-        const item = QUESTIONS[i];
+        const item = bank[i];
         let cls = "q-chip";
         if (i === state.index) cls += " active";
-        if (state.answers[i] !== undefined) {
-          cls += state.answers[i] === item.answer ? " ok" : " bad";
+        if (currentAnswers()[i] !== undefined) {
+          cls += currentAnswers()[i] === item.answer ? " ok" : " bad";
         }
         return `<button type="button" class="${cls}" ${navLocked ? "disabled" : ""} onclick="jumpTo(${i})">${i + 1}</button>`;
       }).join("");
@@ -1248,8 +1343,56 @@
       pager.innerHTML = `
         <button type="button" class="q-chip" ${navLocked || state.index === 0 ? "disabled" : ""} onclick="jumpTo(0)">${t.firstBtn}</button>
         <div class="q-strip">${chipsHtml}</div>
-        <button type="button" class="q-chip" ${navLocked || state.index === QUESTIONS.length - 1 ? "disabled" : ""} onclick="jumpTo(${QUESTIONS.length - 1})">${t.lastBtn}</button>
+        <button type="button" class="q-chip" ${navLocked || state.index === bank.length - 1 ? "disabled" : ""} onclick="jumpTo(${bank.length - 1})">${t.lastBtn}</button>
       `;
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      const stats = getStats(state.category);
+
+      document.documentElement.lang = state.lang;
+      document.getElementById("langId").classList.toggle("active", state.lang === "id");
+      document.getElementById("langEn").classList.toggle("active", state.lang === "en");
+
+      document.getElementById("tTitle").textContent = t.title;
+      document.getElementById("tSub").textContent = t.sub;
+      document.getElementById("btnHistory").textContent = `${t.history} (${history.length})`;
+      document.getElementById("btnCertTab").textContent = t.certTab;
+      document.getElementById("btnClear").textContent = t.clear;
+
+      document.getElementById("lblFirst").textContent = t.first;
+      document.getElementById("lblLast").textContent = t.last;
+      document.getElementById("lblCategory").textContent = t.category;
+      document.getElementById("optVocab").textContent = t.catVocab;
+      document.getElementById("optStory").textContent = t.catStory;
+      document.getElementById("optPoem").textContent = t.catPoem;
+      document.getElementById("lblTimerMode").textContent = t.timerMode;
+      document.getElementById("optOff").textContent = t.timerOff;
+      document.getElementById("optOn").textContent = t.timerOn;
+      document.getElementById("lblSecPerQ").textContent = t.secPerQ;
+      document.getElementById("timerNote").textContent = t.timerNote;
+      document.getElementById("btnStart").textContent = t.start;
+
+      document.getElementById("firstName").value = state.firstName;
+      document.getElementById("lastName").value = state.lastName;
+      document.getElementById("categorySelect").value = state.category;
+      document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
+      document.getElementById("secPerQ").value = String(state.secondsPerQuestion);
+      syncStartButton();
+
+      document.getElementById("kProg").textContent = t.kProg;
+      document.getElementById("kScore").textContent = t.kScore;
+      document.getElementById("kAcc").textContent = t.kAcc;
+      document.getElementById("kTimer").textContent = t.kTimer;
+
+      document.getElementById("vProg").textContent = `${stats.answered} / ${stats.total}`;
+      document.getElementById("vScore").textContent = `${stats.correct}`;
+      document.getElementById("vAcc").textContent = `${stats.accuracy}%`;
+      document.getElementById("progBar").style.width = `${(stats.answered / stats.total) * 100}%`;
+      renderTimerOnly();
+
+      renderMainOnly();
     }
 
     render();
