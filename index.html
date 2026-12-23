@@ -190,6 +190,19 @@
       box-shadow: var(--ring);
     }
 
+    .field input.invalid {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+
+    .field-error {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--bad);
+      min-height: 1.1em;
+    }
+
     .setup-footer {
       display: flex;
       flex-wrap: wrap;
@@ -413,6 +426,30 @@
       margin-bottom: 14px;
     }
 
+    .guide-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .guide-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .changelog-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.82rem;
+    }
+
     .history-list { display: grid; gap: 10px; }
 
     .history-item {
@@ -539,10 +576,12 @@
         <div class="field field--name">
           <label for="firstName" id="lblFirst"></label>
           <input type="text" id="firstName" placeholder="Budi / Alex" oninput="handleNameInput()" />
+          <div class="field-error" id="errFirst"></div>
         </div>
         <div class="field field--name">
           <label for="lastName" id="lblLast"></label>
           <input type="text" id="lastName" placeholder="Santoso / Chen" oninput="handleNameInput()" />
+          <div class="field-error" id="errLast"></div>
         </div>
 
         <div class="field field--category">
@@ -615,6 +654,20 @@
     const KEY_HISTORY = "pinyin_meaning_quiz_history_v6";
     const KEY_IP = "pinyin_meaning_quiz_client_ip_v6";
     const ALLOWED_TOTAL_DURATIONS = [15, 30, 60, 90];
+    const MAX_ATTEMPTS_PER_NAME = 3;
+
+    // Governance: perubahan rumus akurasi, durasi timer, atau format sertifikat wajib melalui change log & uji regresi.
+    const CHANGE_LOG = [
+      {
+        version: "v6.1-governance",
+        date: "2026-12-23",
+        scope: "name-validation + storage-quota + governance",
+        accuracyFormula: "answered ? Math.round((correct / answered) * 100) : 0; pct = Math.round((correct / total) * 100)",
+        timerDurations: ALLOWED_TOTAL_DURATIONS,
+        certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape",
+        notes: "Melarang '-' tunggal pada nama, batas 3 percobaan per nama+kategori, validasi karakter pada tombol Mulai, panduan konteks, dan uji regresi."
+      }
+    ];
 
     const I18N = {
       id: {
@@ -623,7 +676,7 @@
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
-        lockedFeature: "Mulai sesi terlebih dahulu (isi First & Last Name lalu klik Mulai) untuk membuka fitur ini.",
+        lockedFeature: "Mulai sesi terlebih dahulu (isi First & Last Name valid lalu klik Mulai) untuk membuka fitur ini.",
         first: "First Name (Nama Depan) *",
         last: "Last Name (Nama Belakang) *",
         category: "Kategori Soal",
@@ -634,12 +687,29 @@
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Waktu Total Semua Soal)",
         secPerQ: "Basis Durasi Total",
-        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai, Histori, Sertifikat, dan Clear Storage.",
+        timerNote: "Isi First & Last Name valid (maks. 3 percobaan/nama/kategori) untuk mengaktifkan Mulai, Histori, Sertifikat, dan Clear Storage.",
         start: "Mulai / Simpan Sesi",
         stopTimer: "Berhenti",
         stoppedToast: "Timer dihentikan. Soal dikunci & tersimpan di histori.",
         nameRequiredTitle: "Nama Wajib Diisi",
-        nameRequiredDesc: "Silakan isi First Name dan Last Name terlebih dahulu agar tombol Mulai aktif dan soal dapat dibuka.",
+        nameRequiredDesc: "Silakan isi First Name dan Last Name yang sah terlebih dahulu agar tombol Mulai aktif dan soal dapat dibuka.",
+        guideNameTitle: "Panduan Singkat — Nama Wajib Diisi & Format Sah",
+        guideNameItems: [
+          "Wajib mengisi First Name dan Last Name (tidak boleh kosong).",
+          "Karakter '-' tunggal (misalnya '-' atau ' - ') dilarang pada First/Last Name.",
+          "Gunakan huruf, spasi, apostrof ('), atau tanda hubung di tengah kata (misalnya 'O'Connor' atau 'Jean-Luc').",
+          "Setiap nama + kategori dibatasi maksimal 3 percobaan tersimpan agar riwayat konsisten antar-sesi."
+        ],
+        guideClearTitle: "Panduan Singkat — Dampak Clear Storage",
+        guideClearItems: [
+          "Menghapus state sesi aktif, seluruh riwayat (histori) kuis, dan cache IP di browser.",
+          "Kuota 3 percobaan per nama akan direset setelah dibersihkan.",
+          "Unduh Sertifikat (JPG/PDF) terlebih dahulu bila ingin menyimpan bukti kelulusan."
+        ],
+        errNameEmpty: "Wajib diisi.",
+        errSingleDash: "Karakter '-' tunggal tidak diperbolehkan.",
+        errNameChars: "Format nama tidak sah (hindari simbol/tanda baca di tepi).",
+        quotaNote: (used, max) => `Kuota nama+kategori: ${used}/${max} percobaan tersimpan.`,
         kProg: "Progres",
         kScore: "Skor",
         kAcc: "Akurasi",
@@ -661,7 +731,7 @@
         lockedBanner: "Waktu total habis! Soal tidak dapat dijawab dan navigasi dikunci.",
         stoppedBanner: "Timer telah dihentikan! Soal tidak dapat dijawab dan navigasi dikunci. Klik Mulai untuk sesi baru.",
         sumTitle: "Hasil Kuis Selesai",
-        sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat di histori beserta IP.`,
+        sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat di histori beserta IP (maks. 3/nama/kategori).`,
         goCert: "Cetak Sertifikat",
         goHist: "Lihat Histori",
         retake: "Ulangi Kategori",
@@ -682,10 +752,13 @@
         certModeLbl: "Kategori & Mode",
         dlJpg: "Unduh JPG",
         dlPdf: "Unduh PDF",
-        needName: "Isi First Name dan Last Name terlebih dahulu untuk sertifikat.",
+        needName: "Isi First Name dan Last Name yang sah terlebih dahulu untuk sertifikat.",
         confirmClear: "Hapus seluruh state, histori, IP cache, dan data tersimpan di browser?",
         cleared: "Storage & histori berhasil dibersihkan.",
-        backQuiz: "Kembali ke Kuis"
+        backQuiz: "Kembali ke Kuis",
+        runTests: "Uji Regresi",
+        testPass: (n) => `Uji regresi lulus (${n}/${n} assertions).`,
+        testFail: "Ada uji regresi yang gagal; cek console."
       },
       en: {
         title: "Pinyin Vocabulary, Story & Poem Quiz",
@@ -693,7 +766,7 @@
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
-        lockedFeature: "Start a session first (enter First & Last Name and click Start) to unlock this feature.",
+        lockedFeature: "Start a session first (enter valid First & Last Name and click Start) to unlock this feature.",
         first: "First Name *",
         last: "Last Name *",
         category: "Question Category",
@@ -704,12 +777,29 @@
         timerOff: "Off",
         timerOn: "On (Total Pool Timer)",
         secPerQ: "Total Duration Basis",
-        timerNote: "Enter First & Last Name to enable Start, History, Certificate, and Clear Storage.",
+        timerNote: "Enter valid First & Last Name (max 3 attempts/name/category) to enable Start, History, Certificate, and Clear Storage.",
         start: "Start / Save Session",
         stopTimer: "Stop",
         stoppedToast: "Timer stopped. Questions locked & saved to history.",
         nameRequiredTitle: "Name Required",
-        nameRequiredDesc: "Please enter both First Name and Last Name first to unlock Start and access the questions.",
+        nameRequiredDesc: "Please enter a valid First Name and Last Name first to unlock Start and access the questions.",
+        guideNameTitle: "Quick Guide — Name Required & Valid Format",
+        guideNameItems: [
+          "Both First Name and Last Name are required (cannot be blank).",
+          "A standalone '-' (e.g. '-' or ' - ') is forbidden in First/Last Name.",
+          "Use letters, spaces, apostrophes ('), or mid-word hyphens (e.g. 'O'Connor' or 'Jean-Luc').",
+          "Each name + category is capped at 3 stored attempts for cross-session consistency."
+        ],
+        guideClearTitle: "Quick Guide — Clear Storage Impact",
+        guideClearItems: [
+          "Clears active session state, all attempt history, and cached IP in this browser.",
+          "The 3-attempt quota per name resets after clearing.",
+          "Download your Certificate (JPG/PDF) first if you need a copy."
+        ],
+        errNameEmpty: "Required.",
+        errSingleDash: "Standalone '-' is not allowed.",
+        errNameChars: "Invalid name format (avoid edge symbols/punctuation).",
+        quotaNote: (used, max) => `Name+category quota: ${used}/${max} stored attempts.`,
         kProg: "Progress",
         kScore: "Score",
         kAcc: "Accuracy",
@@ -731,7 +821,7 @@
         lockedBanner: "Total time expired! Questions cannot be answered and navigation is locked.",
         stoppedBanner: "Timer was stopped! Questions cannot be answered and navigation is locked. Click Start for a new session.",
         sumTitle: "Quiz Completed",
-        sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Recorded in history with IP.`,
+        sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Recorded in history with IP (max 3/name/category).`,
         goCert: "Print Certificate",
         goHist: "View History",
         retake: "Retake Category",
@@ -752,10 +842,13 @@
         certModeLbl: "Category & Mode",
         dlJpg: "Download JPG",
         dlPdf: "Download PDF",
-        needName: "Enter First Name and Last Name first for the certificate.",
+        needName: "Enter a valid First Name and Last Name first for the certificate.",
         confirmClear: "Clear all saved quiz state, history, IP cache, and local storage?",
         cleared: "Storage & history cleared.",
-        backQuiz: "Back to Quiz"
+        backQuiz: "Back to Quiz",
+        runTests: "Regression Tests",
+        testPass: (n) => `Regression tests passed (${n}/${n} assertions).`,
+        testFail: "Some regression tests failed; check console."
       }
     };
 
@@ -856,6 +949,23 @@
       return m > 0 ? `${m}m ${String(rem).padStart(2, "0")}s` : `${rem}s`;
     }
 
+    // Validasi format nama sah: melarang '-' tunggal / tepi dan simbol tidak valid.
+    function validateNamePart(raw, lang = state.lang) {
+      const t = I18N[lang] || I18N.id;
+      const v = String(raw || "").trim();
+      if (!v) return { valid: false, reason: "empty", message: t.errNameEmpty };
+      if (/^-+$/.test(v)) return { valid: false, reason: "single_dash", message: t.errSingleDash };
+      if (/^-|-$/.test(v)) return { valid: false, reason: "edge_dash", message: t.errSingleDash };
+      if (!/^[\p{L}]+(?:[\s'.-][\p{L}]+)*$/u.test(v)) {
+        return { valid: false, reason: "chars", message: t.errNameChars };
+      }
+      return { valid: true, reason: null, message: "" };
+    }
+
+    function normalizeNameKey(name) {
+      return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
     function defaultState() {
       return {
         lang: "id",
@@ -873,8 +983,24 @@
         timeLeft: 30,
         timerExpired: false,
         completed: false,
-        recordedAttemptId: null
+        recordedAttemptId: null,
+        lastClearNotice: false
       };
+    }
+
+    function enforceHistoryQuota(list, maxPerNameCat = MAX_ATTEMPTS_PER_NAME) {
+      const arr = Array.isArray(list) ? list.slice() : [];
+      const counts = new Map();
+      const kept = [];
+      for (const item of arr) {
+        const key = `${normalizeNameKey(item.name)}::${item.category || "vocab"}`;
+        const c = counts.get(key) || 0;
+        if (c < maxPerNameCat) {
+          counts.set(key, c + 1);
+          kept.push(item);
+        }
+      }
+      return kept;
     }
 
     function loadState() {
@@ -894,7 +1020,7 @@
             poem: (parsed.answersByCat && parsed.answersByCat.poem) || {}
           }
         };
-        if (!Boolean((base.firstName || "").trim() && (base.lastName || "").trim())) {
+        if (!hasValidName(base.firstName, base.lastName)) {
           base.sessionStarted = false;
           base.view = "quiz";
         }
@@ -907,7 +1033,8 @@
     function loadHistory() {
       try {
         const raw = localStorage.getItem(KEY_HISTORY);
-        return raw ? JSON.parse(raw) : [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        return enforceHistoryQuota(parsed, MAX_ATTEMPTS_PER_NAME);
       } catch {
         return [];
       }
@@ -944,6 +1071,7 @@
     }
 
     function saveHistory() {
+      history = enforceHistoryQuota(history, MAX_ATTEMPTS_PER_NAME);
       try { localStorage.setItem(KEY_HISTORY, JSON.stringify(history)); } catch {}
     }
 
@@ -956,11 +1084,11 @@
     }
 
     function fullName() {
-      return `${state.firstName || ""} ${state.lastName || ""}`.trim();
+      return `${state.firstName || ""} ${state.lastName || ""}`.trim().replace(/\s+/g, " ");
     }
 
-    function hasValidName() {
-      return Boolean((state.firstName || "").trim() && (state.lastName || "").trim());
+    function hasValidName(first = state.firstName, last = state.lastName) {
+      return validateNamePart(first, state.lang).valid && validateNamePart(last, state.lang).valid;
     }
 
     function canAccessUtilityButtons() {
@@ -981,6 +1109,11 @@
 
     function categoryLabel(cat = state.category, lang = state.lang) {
       return (CATEGORY_LABELS[cat] && CATEGORY_LABELS[cat][lang]) || cat;
+    }
+
+    function countAttemptsForNameCat(name, cat) {
+      const key = `${normalizeNameKey(name)}::${cat}`;
+      return history.filter(h => `${normalizeNameKey(h.name)}::${h.category || "vocab"}` === key).length;
     }
 
     function getAnsweredDetails(cat = state.category) {
@@ -1070,6 +1203,23 @@
       box.classList.toggle("timer-alert", state.timeLeft <= 15 || isQuizLocked());
     }
 
+    function renderNameValidationUI() {
+      const fRes = validateNamePart(state.firstName, state.lang);
+      const lRes = validateNamePart(state.lastName, state.lang);
+      const fInput = document.getElementById("firstName");
+      const lInput = document.getElementById("lastName");
+      const fErr = document.getElementById("errFirst");
+      const lErr = document.getElementById("errLast");
+
+      const showFirstErr = state.firstName.trim().length > 0 && !fRes.valid;
+      const showLastErr = state.lastName.trim().length > 0 && !lRes.valid;
+
+      fInput.classList.toggle("invalid", showFirstErr);
+      lInput.classList.toggle("invalid", showLastErr);
+      fErr.textContent = showFirstErr ? fRes.message : "";
+      lErr.textContent = showLastErr ? lRes.message : "";
+    }
+
     function handleNameInput() {
       state.firstName = document.getElementById("firstName").value;
       state.lastName = document.getElementById("lastName").value;
@@ -1081,6 +1231,7 @@
         stopIntervalOnly();
       }
       saveState();
+      renderNameValidationUI();
       syncControls();
       if (!state.sessionStarted && state.view === "quiz") {
         renderMainOnly();
@@ -1166,10 +1317,13 @@
     }
 
     function startQuiz() {
-      state.firstName = document.getElementById("firstName").value.trim();
-      state.lastName = document.getElementById("lastName").value.trim();
-      if (!hasValidName()) {
-        toast(I18N[state.lang].nameRequiredDesc);
+      state.firstName = document.getElementById("firstName").value.trim().replace(/\s+/g, " ");
+      state.lastName = document.getElementById("lastName").value.trim().replace(/\s+/g, " ");
+      const fRes = validateNamePart(state.firstName, state.lang);
+      const lRes = validateNamePart(state.lastName, state.lang);
+      renderNameValidationUI();
+      if (!fRes.valid || !lRes.valid) {
+        toast(fRes.message || lRes.message || I18N[state.lang].nameRequiredDesc);
         return;
       }
       clearPendingAdvance();
@@ -1178,6 +1332,7 @@
       state.timerEnabled = document.getElementById("timerMode").value === "on";
       state.secondsPerQuestion = normalizeTotalDuration(document.getElementById("secPerQ").value);
       state.sessionStarted = true;
+      state.lastClearNotice = false;
       state.index = 0;
       state.answersByCat[state.category] = {};
       state.timeLeft = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
@@ -1196,9 +1351,10 @@
       if (!hasValidName()) return;
       const stats = getStats(state.category);
       const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
+      const nameVal = fullName();
       const entry = {
         id: state.recordedAttemptId || Date.now(),
-        name: fullName(),
+        name: nameVal,
         ip: clientIp,
         category: state.category,
         categoryLabel: categoryLabel(state.category, state.lang),
@@ -1215,6 +1371,16 @@
       const existingIdx = history.findIndex(h => h.id === entry.id);
       if (existingIdx >= 0) history[existingIdx] = entry;
       else history.unshift(entry);
+
+      // Batas maksimal 3 percobaan per nama + kategori agar konsisten antar-sesi.
+      const key = `${normalizeNameKey(nameVal)}::${state.category}`;
+      let seen = 0;
+      history = history.filter(h => {
+        const hKey = `${normalizeNameKey(h.name)}::${h.category || "vocab"}`;
+        if (hKey !== key) return true;
+        seen += 1;
+        return seen <= MAX_ATTEMPTS_PER_NAME;
+      });
 
       state.recordedAttemptId = entry.id;
       saveHistory();
@@ -1300,7 +1466,7 @@
       localStorage.removeItem(KEY_STATE);
       localStorage.removeItem(KEY_HISTORY);
       localStorage.removeItem(KEY_IP);
-      state = defaultState();
+      state = { ...defaultState(), lastClearNotice: true };
       history = [];
       clientIp = "Detecting...";
       render();
@@ -1332,6 +1498,38 @@
         pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
         pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}.pdf`);
       }
+    }
+
+    // Uji regresi internal untuk rumus akurasi, durasi timer, validasi nama, dan kuota histori.
+    function runRegressionTests() {
+      const checks = [];
+      const assert = (cond, label) => checks.push({ ok: Boolean(cond), label });
+
+      assert(validateNamePart("-", "id").valid === false, "reject single dash");
+      assert(validateNamePart("--", "id").valid === false, "reject double dash");
+      assert(validateNamePart("-Chen", "id").valid === false, "reject leading dash");
+      assert(validateNamePart("Jean-Luc", "id").valid === true, "allow mid-word hyphen");
+      assert(validateNamePart("O'Connor", "id").valid === true, "allow apostrophe");
+
+      assert(normalizeTotalDuration(30) === 30, "timer 30s valid");
+      assert(normalizeTotalDuration(999) === 30, "timer fallback 30s");
+
+      const sample = [
+        { name: "Budi Santoso", category: "vocab", id: 4 },
+        { name: "Budi Santoso", category: "vocab", id: 3 },
+        { name: "Budi Santoso", category: "vocab", id: 2 },
+        { name: "Budi Santoso", category: "vocab", id: 1 }
+      ];
+      const capped = enforceHistoryQuota(sample, MAX_ATTEMPTS_PER_NAME);
+      assert(capped.length === 3 && capped[0].id === 4, "quota max 3 per name+category");
+
+      assert(Array.isArray(CHANGE_LOG) && CHANGE_LOG.length > 0, "changelog present");
+
+      const passed = checks.filter(c => c.ok).length;
+      console.table(checks);
+      const t = I18N[state.lang];
+      toast(passed === checks.length ? t.testPass(checks.length) : t.testFail);
+      return passed === checks.length;
     }
 
     function getVisibleWindow(current, total, windowSize = 5) {
@@ -1389,15 +1587,24 @@
             }).join("")
           : `<p style="color:var(--muted);">${t.histEmpty}</p>`;
 
+        const logRows = CHANGE_LOG.map(c =>
+          `<li><strong>${c.version}</strong> (${c.date}) — <code>${c.scope}</code>: ${c.notes}</li>`
+        ).join("");
+
         main.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2 style="margin:0;">${t.histTitle}</h2>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn" onclick="switchView('quiz')">${t.backQuiz}</button>
+              <button type="button" class="btn" onclick="runRegressionTests()">${t.runTests}</button>
               <button type="button" class="btn danger" onclick="clearHistory()">${t.delHist}</button>
             </div>
           </div>
           <div class="history-list">${rows}</div>
+          <div class="changelog-box">
+            <strong>Change Log &amp; Governance</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">${logRows}</ul>
+          </div>
         `;
         return;
       }
@@ -1440,10 +1647,23 @@
 
       if (!state.sessionStarted || !hasValidName()) {
         pager.innerHTML = "";
+        const clearGuideHtml = state.lastClearNotice
+          ? `
+            <div class="guide-box">
+              <strong>${t.guideClearTitle}</strong>
+              <ul>${t.guideClearItems.map(item => `<li>${item}</li>`).join("")}</ul>
+            </div>
+          `
+          : "";
         main.innerHTML = `
-          <div class="banner-lock" style="margin-bottom:0;">
+          ${clearGuideHtml}
+          <div class="banner-lock" style="margin-bottom:12px;">
             <div style="font-size:1rem; margin-bottom:4px;">${t.nameRequiredTitle}</div>
             <div style="font-weight:500;">${t.nameRequiredDesc}</div>
+          </div>
+          <div class="guide-box" style="margin-bottom:0;">
+            <strong>${t.guideNameTitle}</strong>
+            <ul>${t.guideNameItems.map(item => `<li>${item}</li>`).join("")}</ul>
           </div>
         `;
         return;
@@ -1453,12 +1673,14 @@
         pager.innerHTML = "";
         const catText = categoryLabel(state.category, state.lang);
         const bannerHtml = state.timerExpired ? `<div class="banner-lock">${t.lockedBanner}</div>` : "";
+        const usedQuota = countAttemptsForNameCat(fullName(), state.category);
         main.innerHTML = `
           ${bannerHtml}
           <div style="text-align:center; padding:12px 0;">
             <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
             <div style="font-size:2.5rem; font-weight:800; color:var(--primary); margin:8px 0;">${stats.correct} / ${stats.total}</div>
             <p style="color:var(--muted);">${t.sumSub(fullName(), catText, stats.correct, stats.total, stats.pct)}</p>
+            <small style="color:var(--muted);">${t.quotaNote(usedQuota, MAX_ATTEMPTS_PER_NAME)}</small>
             <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px;">
               <button type="button" class="btn primary" onclick="switchView('certificate')">${t.goCert}</button>
               <button type="button" class="btn" onclick="switchView('history')">${t.goHist}</button>
@@ -1498,6 +1720,7 @@
 
       const catText = categoryLabel(state.category, state.lang);
       const bannerHtml = state.timerStopped ? `<div class="banner-lock">${t.stoppedBanner}</div>` : "";
+      const usedQuota = countAttemptsForNameCat(fullName(), state.category);
 
       main.innerHTML = `
         ${bannerHtml}
@@ -1506,6 +1729,7 @@
           <div class="badge-group">
             <span class="badge">${catText}</span>
             <span class="badge">5 Choices</span>
+            <span class="badge">${usedQuota}/${MAX_ATTEMPTS_PER_NAME}</span>
           </div>
         </div>
         <div class="prompt">
@@ -1578,6 +1802,7 @@
       document.getElementById("categorySelect").value = state.category;
       document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
       document.getElementById("secPerQ").value = String(normalizeTotalDuration(state.secondsPerQuestion));
+      renderNameValidationUI();
       syncControls();
 
       document.getElementById("kProg").textContent = t.kProg;
