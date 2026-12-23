@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pinyin Meaning Quiz</title>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #eef2f7;
@@ -528,9 +528,9 @@
           <button type="button" id="langId" onclick="setLang('id')">ID</button>
           <button type="button" id="langEn" onclick="setLang('en')">EN</button>
         </div>
-        <button type="button" class="btn" id="btnHistory" onclick="switchView('history')"></button>
-        <button type="button" class="btn" id="btnCertTab" onclick="switchView('certificate')"></button>
-        <button type="button" class="btn danger" id="btnClear" onclick="clearAllStorage()"></button>
+        <button type="button" class="btn" id="btnHistory" onclick="switchView('history')" disabled></button>
+        <button type="button" class="btn" id="btnCertTab" onclick="switchView('certificate')" disabled></button>
+        <button type="button" class="btn danger" id="btnClear" onclick="clearAllStorage()" disabled></button>
       </div>
     </header>
 
@@ -623,6 +623,7 @@
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
+        lockedFeature: "Mulai sesi terlebih dahulu (isi First & Last Name lalu klik Mulai) untuk membuka fitur ini.",
         first: "First Name (Nama Depan) *",
         last: "Last Name (Nama Belakang) *",
         category: "Kategori Soal",
@@ -633,7 +634,7 @@
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Waktu Total Semua Soal)",
         secPerQ: "Basis Durasi Total",
-        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai.",
+        timerNote: "Isi First & Last Name untuk mengaktifkan Mulai, Histori, Sertifikat, dan Clear Storage.",
         start: "Mulai / Simpan Sesi",
         stopTimer: "Berhenti",
         stoppedToast: "Timer dihentikan. Soal dikunci & tersimpan di histori.",
@@ -692,6 +693,7 @@
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
+        lockedFeature: "Start a session first (enter First & Last Name and click Start) to unlock this feature.",
         first: "First Name *",
         last: "Last Name *",
         category: "Question Category",
@@ -702,7 +704,7 @@
         timerOff: "Off",
         timerOn: "On (Total Pool Timer)",
         secPerQ: "Total Duration Basis",
-        timerNote: "Enter First & Last Name to enable Start.",
+        timerNote: "Enter First & Last Name to enable Start, History, Certificate, and Clear Storage.",
         start: "Start / Save Session",
         stopTimer: "Stop",
         stoppedToast: "Timer stopped. Questions locked & saved to history.",
@@ -881,7 +883,7 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const normalizedDuration = normalizeTotalDuration(parsed.secondsPerQuestion);
-        return {
+        const base = {
           ...defaultState(),
           ...parsed,
           secondsPerQuestion: normalizedDuration,
@@ -892,6 +894,11 @@
             poem: (parsed.answersByCat && parsed.answersByCat.poem) || {}
           }
         };
+        if (!Boolean((base.firstName || "").trim() && (base.lastName || "").trim())) {
+          base.sessionStarted = false;
+          base.view = "quiz";
+        }
+        return base;
       } catch {
         return defaultState();
       }
@@ -945,7 +952,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function fullName() {
@@ -954,6 +961,10 @@
 
     function hasValidName() {
       return Boolean((state.firstName || "").trim() && (state.lastName || "").trim());
+    }
+
+    function canAccessUtilityButtons() {
+      return Boolean(hasValidName() && state.sessionStarted);
     }
 
     function isQuizLocked() {
@@ -1065,6 +1076,7 @@
       if (!hasValidName()) {
         state.sessionStarted = false;
         state.timerRunning = false;
+        state.view = "quiz";
         clearPendingAdvance();
         stopIntervalOnly();
       }
@@ -1115,10 +1127,17 @@
     function syncControls() {
       const btnStart = document.getElementById("btnStart");
       const btnStop = document.getElementById("btnStopTimer");
+      const btnHistory = document.getElementById("btnHistory");
+      const btnCertTab = document.getElementById("btnCertTab");
+      const btnClear = document.getElementById("btnClear");
       const timerMode = document.getElementById("timerMode").value;
       const isTimerActive = timerMode === "on" && state.sessionStarted && state.timerRunning && !state.completed && !isQuizLocked();
+      const unlocked = canAccessUtilityButtons();
 
       btnStart.disabled = !hasValidName() || isTimerActive;
+      btnHistory.disabled = !unlocked;
+      btnCertTab.disabled = !unlocked;
+      btnClear.disabled = !unlocked;
 
       if (timerMode === "on" && state.sessionStarted && !state.completed) {
         btnStop.style.display = "inline-block";
@@ -1136,6 +1155,10 @@
     }
 
     function switchView(view) {
+      if ((view === "history" || view === "certificate") && !canAccessUtilityButtons()) {
+        toast(I18N[state.lang].lockedFeature);
+        return;
+      }
       state.view = view;
       saveState();
       render();
@@ -1186,7 +1209,7 @@
         pct: stats.pct,
         mode: state.timerEnabled ? `Timer (${totalSec}s total)` : "No Timer",
         status,
-        date: new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")
+        date: new Date().toISOString()
       };
 
       const existingIdx = history.findIndex(h => h.id === entry.id);
@@ -1253,6 +1276,10 @@
     }
 
     function clearHistory() {
+      if (!canAccessUtilityButtons()) {
+        toast(I18N[state.lang].lockedFeature);
+        return;
+      }
       history = [];
       state.recordedAttemptId = null;
       saveHistory();
@@ -1263,6 +1290,10 @@
 
     function clearAllStorage() {
       const t = I18N[state.lang];
+      if (!canAccessUtilityButtons()) {
+        toast(t.lockedFeature);
+        return;
+      }
       if (!confirm(t.confirmClear)) return;
       clearPendingAdvance();
       stopIntervalOnly();
@@ -1279,6 +1310,10 @@
 
     async function downloadCert(type) {
       const t = I18N[state.lang];
+      if (!canAccessUtilityButtons()) {
+        toast(t.lockedFeature);
+        return;
+      }
       if (!hasValidName()) {
         toast(t.needName);
         return;
@@ -1321,6 +1356,13 @@
       const stats = getStats(state.category);
       const main = document.getElementById("mainView");
       const pager = document.getElementById("pagerWrap");
+
+      if (state.view === "history" && !canAccessUtilityButtons()) {
+        state.view = "quiz";
+      }
+      if (state.view === "certificate" && !canAccessUtilityButtons()) {
+        state.view = "quiz";
+      }
 
       if (state.view === "history") {
         pager.innerHTML = "";
