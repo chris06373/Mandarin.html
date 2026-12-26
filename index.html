@@ -157,8 +157,12 @@
       min-width: 0;
     }
 
+    .field.field--wide {
+      grid-column: span 12;
+    }
+
     @media (max-width: 640px) {
-      .field { grid-column: span 12; }
+      .field, .field.field--wide { grid-column: span 12; }
     }
 
     .field label {
@@ -201,6 +205,12 @@
       font-weight: 600;
       color: var(--bad);
       min-height: 1.1em;
+    }
+
+    .age-tip {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     .setup-footer {
@@ -311,6 +321,13 @@
       color: var(--muted);
       margin-top: 8px;
       white-space: pre-line;
+    }
+
+    .age-coach {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 600;
     }
 
     .options {
@@ -584,6 +601,16 @@
           <div class="field-error" id="errLast"></div>
         </div>
 
+        <div class="field field--age">
+          <label for="ageSelect" id="lblAgeGroup"></label>
+          <select id="ageSelect" onchange="handleAgeGroupChange()">
+            <option value="kids" id="optAgeKids"></option>
+            <option value="teen" id="optAgeTeen"></option>
+            <option value="adult" id="optAgeAdult"></option>
+          </select>
+          <div class="age-tip" id="ageTip"></div>
+        </div>
+
         <div class="field field--category">
           <label for="categorySelect" id="lblCategory"></label>
           <select id="categorySelect" onchange="handleCategoryChange()">
@@ -592,6 +619,7 @@
             <option value="poem" id="optPoem"></option>
           </select>
         </div>
+
         <div class="field field--timer">
           <label for="timerMode" id="lblTimerMode"></label>
           <select id="timerMode" onchange="handleTimerModeChange()">
@@ -650,13 +678,14 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY_STATE = "pinyin_meaning_quiz_state_v6";
-    const KEY_HISTORY = "pinyin_meaning_quiz_history_v6";
-    const KEY_IP = "pinyin_meaning_quiz_client_ip_v6";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v7";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v7";
+    const KEY_IP = "pinyin_meaning_quiz_client_ip_v7";
     const ALLOWED_TOTAL_DURATIONS = [15, 30, 60, 90];
+    const ALLOWED_AGE_GROUPS = ["kids", "teen", "adult"];
     const MAX_ATTEMPTS_PER_NAME = 3;
 
-    // Governance: perubahan rumus akurasi, durasi timer, atau format sertifikat wajib melalui change log & uji regresi.
+    // Governance: perubahan rumus akurasi, durasi timer, kelompok usia, atau format sertifikat wajib melalui change log & uji regresi.
     const CHANGE_LOG = [
       {
         version: "v6.1-governance",
@@ -666,19 +695,71 @@
         timerDurations: ALLOWED_TOTAL_DURATIONS,
         certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape",
         notes: "Melarang '-' tunggal pada nama, batas 3 percobaan per nama+kategori, validasi karakter pada tombol Mulai, panduan konteks, dan uji regresi."
+      },
+      {
+        version: "v7.0-age-adaptation",
+        date: "2026-12-26",
+        scope: "age-group-learning + timer-recommendation + certificate-age",
+        accuracyFormula: "answered ? Math.round((correct / answered) * 100) : 0; pct = Math.round((correct / total) * 100)",
+        timerDurations: ALLOWED_TOTAL_DURATIONS,
+        certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group)",
+        notes: "Menambahkan ide belajar Mandarin berbasis usia (Anak 6-12, Remaja 13-17, Dewasa 18+), saran durasi timer, coaching prompt, histori usia, dan sertifikat."
       }
     ];
+
+    const AGE_PROFILES = {
+      kids: {
+        recommendedDuration: 90,
+        label: { id: "Anak (6–12 th)", en: "Kids (6–12 yrs)" },
+        tip: {
+          id: "Fokus nada Pinyin & asosiasi gambar/benda sehari-hari. Saran timer: 90 detik.",
+          en: "Focus on Pinyin tones & everyday visual associations. Recommended timer: 90s."
+        },
+        coach: {
+          id: "Tips Usia Anak: Ucapkan nada Pinyin dengan lantang lalu hubungkan dengan benda di sekitar.",
+          en: "Kids Tip: Say the Pinyin tone out loud and link it to objects around you."
+        }
+      },
+      teen: {
+        recommendedDuration: 60,
+        label: { id: "Remaja (13–17 th)", en: "Teens (13–17 yrs)" },
+        tip: {
+          id: "Fokus konteks kalimat cerita, sinonim/antonim, & kecepatan baca. Saran timer: 60 detik.",
+          en: "Focus on story context, contrasts, & reading pace. Recommended timer: 60s."
+        },
+        coach: {
+          id: "Tips Usia Remaja: Perhatikan kata kerja & keterangan waktu (jīntiān, míngtiān) sebelum memilih.",
+          en: "Teen Tip: Spot verbs and time markers (jīntiān, míngtiān) before picking an option."
+        }
+      },
+      adult: {
+        recommendedDuration: 30,
+        label: { id: "Dewasa (18+ th)", en: "Adults (18+ yrs)" },
+        tip: {
+          id: "Fokus nuansa idiomatik, makna filosofis puisi, & efisiensi waktu. Saran timer: 30 detik.",
+          en: "Focus on idiomatic nuance, poetic philosophy, & time efficiency. Recommended timer: 30s."
+        },
+        coach: {
+          id: "Tips Usia Dewasa: Tangkap citra kunci & pesan moral/filosofis dari frasa atau bait.",
+          en: "Adult Tip: Anchor on key imagery and the moral/philosophical takeaway."
+        }
+      }
+    };
 
     const I18N = {
       id: {
         title: "Kuis Arti Kosakata, Cerita & Puisi Pinyin",
-        sub: "Belajar sambil bermain",
+        sub: "Belajar sambil bermain · Adaptif sesuai usia",
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
         lockedFeature: "Mulai sesi terlebih dahulu (isi First & Last Name valid lalu klik Mulai) untuk membuka fitur ini.",
         first: "First Name (Nama Depan) *",
         last: "Last Name (Nama Belakang) *",
+        ageGroup: "Kelompok Usia Belajar",
+        ageKids: "Anak (6–12 tahun)",
+        ageTeen: "Remaja (13–17 tahun)",
+        ageAdult: "Dewasa (18+ tahun)",
         category: "Kategori Soal",
         catVocab: "Kosakata (20 Soal)",
         catStory: "Cerita (20 Soal)",
@@ -731,7 +812,7 @@
         lockedBanner: "Waktu total habis! Soal tidak dapat dijawab dan navigasi dikunci.",
         stoppedBanner: "Timer telah dihentikan! Soal tidak dapat dijawab dan navigasi dikunci. Klik Mulai untuk sesi baru.",
         sumTitle: "Hasil Kuis Selesai",
-        sumSub: (name, cat, s, n, p) => `${name} (${cat}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat di histori beserta IP (maks. 3/nama/kategori).`,
+        sumSub: (name, cat, age, s, n, p) => `${name} (${cat} · ${age}) meraih skor ${s} / ${n} (${p}%). Hasil sudah tercatat di histori beserta IP (maks. 3/nama/kategori).`,
         goCert: "Cetak Sertifikat",
         goHist: "Lihat Histori",
         retake: "Ulangi Kategori",
@@ -745,11 +826,11 @@
         ipLbl: "IP",
         certTitle: "Sertifikat Pencapaian",
         certHeading: "CERTIFICATE OF COMPLETION",
-        certSub: (cat) => `Atas penyelesaian Kuis Pinyin — Kategori ${cat} (20 Soal)`,
+        certSub: (cat, age) => `Atas penyelesaian Kuis Pinyin — Kategori ${cat} (${age}, 20 Soal)`,
         certParticipant: "Diberikan kepada",
         certScoreLbl: "Skor Akhir",
         certDateLbl: "Tanggal",
-        certModeLbl: "Kategori & Mode",
+        certModeLbl: "Kategori, Usia & Mode",
         dlJpg: "Unduh JPG",
         dlPdf: "Unduh PDF",
         needName: "Isi First Name dan Last Name yang sah terlebih dahulu untuk sertifikat.",
@@ -762,13 +843,17 @@
       },
       en: {
         title: "Pinyin Vocabulary, Story & Poem Quiz",
-        sub: "learning while playing",
+        sub: "learning while playing · age-adaptive",
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
         lockedFeature: "Start a session first (enter valid First & Last Name and click Start) to unlock this feature.",
         first: "First Name *",
         last: "Last Name *",
+        ageGroup: "Learning Age Group",
+        ageKids: "Kids (6–12 yrs)",
+        ageTeen: "Teens (13–17 yrs)",
+        ageAdult: "Adults (18+ yrs)",
         category: "Question Category",
         catVocab: "Vocabulary (20 Qs)",
         catStory: "Story (20 Qs)",
@@ -821,7 +906,7 @@
         lockedBanner: "Total time expired! Questions cannot be answered and navigation is locked.",
         stoppedBanner: "Timer was stopped! Questions cannot be answered and navigation is locked. Click Start for a new session.",
         sumTitle: "Quiz Completed",
-        sumSub: (name, cat, s, n, p) => `${name} (${cat}) scored ${s} / ${n} (${p}%). Recorded in history with IP (max 3/name/category).`,
+        sumSub: (name, cat, age, s, n, p) => `${name} (${cat} · ${age}) scored ${s} / ${n} (${p}%). Recorded in history with IP (max 3/name/category).`,
         goCert: "Print Certificate",
         goHist: "View History",
         retake: "Retake Category",
@@ -835,11 +920,11 @@
         ipLbl: "IP",
         certTitle: "Certificate Preview",
         certHeading: "CERTIFICATE OF COMPLETION",
-        certSub: (cat) => `For completing the Pinyin Quiz — ${cat} Category (20 Questions)`,
+        certSub: (cat, age) => `For completing the Pinyin Quiz — ${cat} Category (${age}, 20 Questions)`,
         certParticipant: "Awarded to",
         certScoreLbl: "Final Score",
         certDateLbl: "Date",
-        certModeLbl: "Category & Mode",
+        certModeLbl: "Category, Age & Mode",
         dlJpg: "Download JPG",
         dlPdf: "Download PDF",
         needName: "Enter a valid First Name and Last Name first for the certificate.",
@@ -933,6 +1018,15 @@
       poem: POEM_QUESTIONS
     };
 
+    function normalizeAgeGroup(val) {
+      return ALLOWED_AGE_GROUPS.includes(val) ? val : "adult";
+    }
+
+    function ageGroupLabel(age = state.ageGroup, lang = state.lang) {
+      const profile = AGE_PROFILES[normalizeAgeGroup(age)];
+      return (profile && profile.label[lang]) || age;
+    }
+
     function normalizeTotalDuration(val) {
       const n = Number(val);
       return ALLOWED_TOTAL_DURATIONS.includes(n) ? n : 30;
@@ -970,6 +1064,7 @@
       return {
         lang: "id",
         view: "quiz",
+        ageGroup: "adult",
         category: "vocab",
         firstName: "",
         lastName: "",
@@ -1005,13 +1100,15 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(KEY_STATE);
+        const raw = localStorage.getItem(KEY_STATE) || localStorage.getItem("pinyin_meaning_quiz_state_v6");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
+        const normalizedAge = normalizeAgeGroup(parsed.ageGroup);
         const normalizedDuration = normalizeTotalDuration(parsed.secondsPerQuestion);
         const base = {
           ...defaultState(),
           ...parsed,
+          ageGroup: normalizedAge,
           secondsPerQuestion: normalizedDuration,
           timeLeft: typeof parsed.timeLeft === "number" ? parsed.timeLeft : normalizedDuration,
           answersByCat: {
@@ -1032,7 +1129,7 @@
 
     function loadHistory() {
       try {
-        const raw = localStorage.getItem(KEY_HISTORY);
+        const raw = localStorage.getItem(KEY_HISTORY) || localStorage.getItem("pinyin_meaning_quiz_history_v6");
         const parsed = raw ? JSON.parse(raw) : [];
         return enforceHistoryQuota(parsed, MAX_ATTEMPTS_PER_NAME);
       } catch {
@@ -1042,7 +1139,7 @@
 
     let state = loadState();
     let history = loadHistory();
-    let clientIp = localStorage.getItem(KEY_IP) || "Detecting...";
+    let clientIp = localStorage.getItem(KEY_IP) || localStorage.getItem("pinyin_meaning_quiz_client_ip_v6") || "Detecting...";
     let intervalId = null;
     let advanceTimeoutId = null;
 
@@ -1238,6 +1335,21 @@
       }
     }
 
+    function handleAgeGroupChange() {
+      const age = normalizeAgeGroup(document.getElementById("ageSelect").value);
+      state.ageGroup = age;
+      const rec = AGE_PROFILES[age].recommendedDuration;
+      if (!state.sessionStarted || state.completed || isQuizLocked()) {
+        state.secondsPerQuestion = rec;
+        state.timeLeft = rec;
+        document.getElementById("secPerQ").value = String(rec);
+      }
+      saveState();
+      document.getElementById("ageTip").textContent = AGE_PROFILES[age].tip[state.lang];
+      renderTimerOnly();
+      if (state.view === "quiz") renderMainOnly();
+    }
+
     function handleCategoryChange() {
       clearPendingAdvance();
       stopIntervalOnly();
@@ -1328,6 +1440,7 @@
       }
       clearPendingAdvance();
       stopIntervalOnly();
+      state.ageGroup = normalizeAgeGroup(document.getElementById("ageSelect").value);
       state.category = document.getElementById("categorySelect").value;
       state.timerEnabled = document.getElementById("timerMode").value === "on";
       state.secondsPerQuestion = normalizeTotalDuration(document.getElementById("secPerQ").value);
@@ -1352,10 +1465,13 @@
       const stats = getStats(state.category);
       const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
       const nameVal = fullName();
+      const ageLbl = ageGroupLabel(state.ageGroup, state.lang);
       const entry = {
         id: state.recordedAttemptId || Date.now(),
         name: nameVal,
         ip: clientIp,
+        ageGroup: state.ageGroup,
+        ageLabel: ageLbl,
         category: state.category,
         categoryLabel: categoryLabel(state.category, state.lang),
         answeredCount: stats.answered,
@@ -1489,18 +1605,18 @@
       const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
       if (type === "jpg") {
         const a = document.createElement("a");
-        a.download = `certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}.jpg`;
+        a.download = `certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}-${state.ageGroup}.jpg`;
         a.href = canvas.toDataURL("image/jpeg", 0.95);
         a.click();
       } else {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width, canvas.height] });
         pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
-        pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}.pdf`);
+        pdf.save(`certificate-${fullName().toLowerCase().replace(/\s+/g, "-")}-${state.category}-${state.ageGroup}.pdf`);
       }
     }
 
-    // Uji regresi internal untuk rumus akurasi, durasi timer, validasi nama, dan kuota histori.
+    // Uji regresi internal untuk rumus akurasi, durasi timer, usia, validasi nama, dan kuota histori.
     function runRegressionTests() {
       const checks = [];
       const assert = (cond, label) => checks.push({ ok: Boolean(cond), label });
@@ -1510,6 +1626,10 @@
       assert(validateNamePart("-Chen", "id").valid === false, "reject leading dash");
       assert(validateNamePart("Jean-Luc", "id").valid === true, "allow mid-word hyphen");
       assert(validateNamePart("O'Connor", "id").valid === true, "allow apostrophe");
+
+      assert(normalizeAgeGroup("kids") === "kids", "age kids valid");
+      assert(normalizeAgeGroup("invalid") === "adult", "age fallback adult");
+      assert(AGE_PROFILES.kids.recommendedDuration === 90, "kids timer recommendation 90s");
 
       assert(normalizeTotalDuration(30) === 30, "timer 30s valid");
       assert(normalizeTotalDuration(999) === 30, "timer fallback 30s");
@@ -1571,13 +1691,14 @@
                 ? details.map(d => `<span class="ans-tag ${d.correct ? "ok" : "bad"}">#${d.num} ${d.pinyin}</span>`).join("")
                 : `<span style="color:var(--muted); font-size:0.82rem;">${t.noAnswered}</span>`;
               const catText = h.categoryLabel || categoryLabel(h.category || "vocab", state.lang);
+              const ageText = h.ageLabel || ageGroupLabel(h.ageGroup || "adult", state.lang);
               let statusBadge = "";
               if (h.status === "stopped") statusBadge = ` · <span class="badge">${t.stoppedTag}</span>`;
               else if (h.status !== "completed") statusBadge = ` · <span class="badge">${t.autoTag}</span>`;
               return `
                 <div class="history-item">
                   <div style="flex:1; min-width:240px;">
-                    <strong>${h.name}</strong> · <span class="badge">${catText}</span> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span>${statusBadge}<br />
+                    <strong>${h.name}</strong> · <span class="badge">${catText}</span> · <span class="badge">${ageText}</span> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span>${statusBadge}<br />
                     <small style="color:var(--muted);">${h.date} · ${h.mode} · ${t.answeredLbl}: ${h.answeredCount ?? details.length} / ${h.total}</small>
                     <div class="answered-pills">${tags}</div>
                   </div>
@@ -1613,8 +1734,9 @@
         pager.innerHTML = "";
         const nameDisplay = fullName() || (state.lang === "id" ? "Nama Peserta" : "Participant Name");
         const catText = categoryLabel(state.category, state.lang);
+        const ageText = ageGroupLabel(state.ageGroup, state.lang);
         const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
-        const modeText = `${catText} · ${state.timerEnabled ? `Timer ${totalSec}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer")}`;
+        const modeText = `${catText} · ${ageText} · ${state.timerEnabled ? `Timer ${totalSec}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer")}`;
         main.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2 style="margin:0;">${t.certTitle}</h2>
@@ -1628,10 +1750,10 @@
             <div class="certificate" id="certificateCard">
               <div class="cert-top">
                 <span>${t.certHeading}</span>
-                <span>PINYIN · ${catText.toUpperCase()}</span>
+                <span>PINYIN · ${catText.toUpperCase()} · ${ageText.toUpperCase()}</span>
               </div>
               <h2 class="cert-title">${t.title}</h2>
-              <p class="cert-sub">${t.certSub(catText)}</p>
+              <p class="cert-sub">${t.certSub(catText, ageText)}</p>
               <div style="font-size:0.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">${t.certParticipant}</div>
               <div class="cert-name">${nameDisplay}</div>
               <div class="cert-meta">
@@ -1672,6 +1794,7 @@
       if (state.completed) {
         pager.innerHTML = "";
         const catText = categoryLabel(state.category, state.lang);
+        const ageText = ageGroupLabel(state.ageGroup, state.lang);
         const bannerHtml = state.timerExpired ? `<div class="banner-lock">${t.lockedBanner}</div>` : "";
         const usedQuota = countAttemptsForNameCat(fullName(), state.category);
         main.innerHTML = `
@@ -1679,7 +1802,7 @@
           <div style="text-align:center; padding:12px 0;">
             <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
             <div style="font-size:2.5rem; font-weight:800; color:var(--primary); margin:8px 0;">${stats.correct} / ${stats.total}</div>
-            <p style="color:var(--muted);">${t.sumSub(fullName(), catText, stats.correct, stats.total, stats.pct)}</p>
+            <p style="color:var(--muted);">${t.sumSub(fullName(), catText, ageText, stats.correct, stats.total, stats.pct)}</p>
             <small style="color:var(--muted);">${t.quotaNote(usedQuota, MAX_ATTEMPTS_PER_NAME)}</small>
             <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px;">
               <button type="button" class="btn primary" onclick="switchView('certificate')">${t.goCert}</button>
@@ -1719,6 +1842,8 @@
         : `${t.bad} · ${t.ansIs} <strong>${q.options[q.answer]}</strong>`;
 
       const catText = categoryLabel(state.category, state.lang);
+      const ageText = ageGroupLabel(state.ageGroup, state.lang);
+      const coachText = AGE_PROFILES[normalizeAgeGroup(state.ageGroup)].coach[state.lang];
       const bannerHtml = state.timerStopped ? `<div class="banner-lock">${t.stoppedBanner}</div>` : "";
       const usedQuota = countAttemptsForNameCat(fullName(), state.category);
 
@@ -1728,6 +1853,7 @@
           <span>${t.qOf(state.index + 1, bank.length)}</span>
           <div class="badge-group">
             <span class="badge">${catText}</span>
+            <span class="badge">${ageText}</span>
             <span class="badge">5 Choices</span>
             <span class="badge">${usedQuota}/${MAX_ATTEMPTS_PER_NAME}</span>
           </div>
@@ -1735,6 +1861,7 @@
         <div class="prompt">
           <div class="pinyin-main">${q.pinyin}</div>
           <div class="hanzi-sub">${q.hanzi} · ${t.prompt[state.category]}</div>
+          <div class="age-coach">${coachText}</div>
         </div>
         <div class="options">${optsHtml}</div>
         <div class="${expCls}">
@@ -1772,6 +1899,7 @@
     function render() {
       const t = I18N[state.lang];
       const stats = getStats(state.category);
+      const age = normalizeAgeGroup(state.ageGroup);
 
       document.documentElement.lang = state.lang;
       document.getElementById("langId").classList.toggle("active", state.lang === "id");
@@ -1785,6 +1913,12 @@
 
       document.getElementById("lblFirst").textContent = t.first;
       document.getElementById("lblLast").textContent = t.last;
+      document.getElementById("lblAgeGroup").textContent = t.ageGroup;
+      document.getElementById("optAgeKids").textContent = t.ageKids;
+      document.getElementById("optAgeTeen").textContent = t.ageTeen;
+      document.getElementById("optAgeAdult").textContent = t.ageAdult;
+      document.getElementById("ageTip").textContent = AGE_PROFILES[age].tip[state.lang];
+
       document.getElementById("lblCategory").textContent = t.category;
       document.getElementById("optVocab").textContent = t.catVocab;
       document.getElementById("optStory").textContent = t.catStory;
@@ -1799,6 +1933,7 @@
 
       document.getElementById("firstName").value = state.firstName;
       document.getElementById("lastName").value = state.lastName;
+      document.getElementById("ageSelect").value = age;
       document.getElementById("categorySelect").value = state.category;
       document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
       document.getElementById("secPerQ").value = String(normalizeTotalDuration(state.secondsPerQuestion));
