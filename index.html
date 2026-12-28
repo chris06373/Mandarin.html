@@ -680,6 +680,8 @@
             <option value="vocab" id="optVocab"></option>
             <option value="story" id="optStory"></option>
             <option value="poem" id="optPoem"></option>
+            <option value="culture" id="optCulture"></option>
+            <option value="social" id="optSocial"></option>
           </select>
         </div>
 
@@ -741,11 +743,12 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY_STATE = "pinyin_meaning_quiz_state_v7";
-    const KEY_HISTORY = "pinyin_meaning_quiz_history_v7";
-    const KEY_IP = "pinyin_meaning_quiz_client_ip_v7";
+    const KEY_STATE = "pinyin_meaning_quiz_state_v8";
+    const KEY_HISTORY = "pinyin_meaning_quiz_history_v8";
+    const KEY_IP = "pinyin_meaning_quiz_client_ip_v8";
     const ALLOWED_TOTAL_DURATIONS = [15, 30, 60, 90];
     const ALLOWED_AGE_GROUPS = ["kids", "teen", "adult"];
+    const ALLOWED_CATEGORIES = ["vocab", "story", "poem", "culture", "social"];
     const MAX_ATTEMPTS_PER_NAME = 3;
 
     const CHANGE_LOG = [
@@ -774,7 +777,16 @@
         accuracyFormula: "answered ? Math.round((correct / answered) * 100) : 0; pct = Math.round((correct / total) * 100)",
         timerDurations: ALLOWED_TOTAL_DURATIONS,
         certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group & weekly target)",
-        notes: "Menambahkan Dengar (zh-CN), Ulangi Soal Salah Saja, kualitas pedagogis per kelompok usia, Ringkasan cetak/teks per peserta (akurasi per kategori, rata-rata waktu, 3 topik terlemah), serta streak harian lokal & target mingguan."
+        notes: "Menambahkan Dengar (zh-CN), Ulangi Soal Salah Saja, kualitas pedagogis per kelompok usia, Ringkasan cetak/teks per peserta, serta streak harian lokal & target mingguan."
+      },
+      {
+        version: "v8.1-id-culture-social-relations",
+        date: "2026-12-28",
+        scope: "indonesian-culture-mandarin + social-relations-by-age + subtitle-cleanup",
+        accuracyFormula: "answered ? Math.round((correct / answered) * 100) : 0; pct = Math.round((correct / total) * 100)",
+        timerDurations: ALLOWED_TOTAL_DURATIONS,
+        certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group & weekly target)",
+        notes: "Menambahkan kategori Budaya Indonesia (20 soal) dan Hubungan Sosial (20 soal) sesuai konteks usia dalam bahasa Mandarin, serta menghapus frasa 'Adaptif sesuai usia · Audio zh-CN' pada subjudul."
       }
     ];
 
@@ -799,7 +811,9 @@
         promptPrefix: {
           vocab: "Kata sehari-hari — ",
           story: "Cerita pendek — ",
-          poem: "Bait gambar — "
+          poem: "Bait gambar — ",
+          culture: "Budaya Indonesia (Anak) — ",
+          social: "Hubungan sosial (Anak) — "
         }
       },
       teen: {
@@ -822,7 +836,9 @@
         promptPrefix: {
           vocab: "Konteks kosakata — ",
           story: "Analisis alur cerita — ",
-          poem: "Makna & citra bait — "
+          poem: "Makna & citra bait — ",
+          culture: "Budaya Indonesia (Remaja) — ",
+          social: "Hubungan sosial (Remaja) — "
         }
       },
       adult: {
@@ -845,7 +861,9 @@
         promptPrefix: {
           vocab: "Nuansa leksikal — ",
           story: "Inti naratif — ",
-          poem: "Filosofi & simbolisme — "
+          poem: "Filosofi & simbolisme — ",
+          culture: "Budaya Indonesia (Dewasa) — ",
+          social: "Hubungan sosial (Dewasa) — "
         }
       }
     };
@@ -853,7 +871,7 @@
     const I18N = {
       id: {
         title: "Kuis Arti Kosakata, Cerita & Puisi Pinyin",
-        sub: "Belajar sambil bermain · Adaptif sesuai usia · Audio zh-CN",
+        sub: "Belajar sambil bermain",
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
@@ -868,6 +886,8 @@
         catVocab: "Kosakata (20 Soal)",
         catStory: "Cerita (20 Soal)",
         catPoem: "Puisi (20 Soal)",
+        catCulture: "Budaya Indonesia (20 Soal)",
+        catSocial: "Hubungan Sosial (20 Soal)",
         timerMode: "Mode Timer",
         timerOff: "Tanpa Timer",
         timerOn: "Aktif (Waktu Total Semua Soal)",
@@ -910,7 +930,9 @@
         prompt: {
           vocab: "Apa arti dari kosakata Pinyin berikut?",
           story: "Apa makna utama dari cuplikan cerita Pinyin berikut?",
-          poem: "Apa arti atau pesan dari bait puisi Pinyin berikut?"
+          poem: "Apa arti atau pesan dari bait puisi Pinyin berikut?",
+          culture: "Apa makna budaya Indonesia dari istilah Mandarin berikut?",
+          social: "Apa makna hubungan sosial dari ungkapan Mandarin berikut?"
         },
         ok: "Benar",
         bad: "Kurang tepat",
@@ -962,7 +984,7 @@
       },
       en: {
         title: "Pinyin Vocabulary, Story & Poem Quiz",
-        sub: "learning while playing · age-adaptive · zh-CN audio",
+        sub: "learning while playing",
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
@@ -977,6 +999,8 @@
         catVocab: "Vocabulary (20 Qs)",
         catStory: "Story (20 Qs)",
         catPoem: "Poem (20 Qs)",
+        catCulture: "Indonesian Culture (20 Qs)",
+        catSocial: "Social Relations (20 Qs)",
         timerMode: "Timer Mode",
         timerOff: "Off",
         timerOn: "On (Total Pool Timer)",
@@ -1019,7 +1043,9 @@
         prompt: {
           vocab: "What is the meaning of this Pinyin vocabulary?",
           story: "What is the main meaning of this Pinyin story excerpt?",
-          poem: "What is the meaning or message of this Pinyin poem line?"
+          poem: "What is the meaning or message of this Pinyin poem line?",
+          culture: "What is the Indonesian cultural meaning of this Mandarin term?",
+          social: "What is the social-relation meaning of this Mandarin expression?"
         },
         ok: "Correct",
         bad: "Incorrect",
@@ -1074,7 +1100,9 @@
     const CATEGORY_LABELS = {
       vocab: { id: "Kosakata", en: "Vocabulary" },
       story: { id: "Cerita", en: "Story" },
-      poem: { id: "Puisi", en: "Poem" }
+      poem: { id: "Puisi", en: "Poem" },
+      culture: { id: "Budaya Indonesia", en: "Indonesian Culture" },
+      social: { id: "Hubungan Sosial", en: "Social Relations" }
     };
 
     const VOCAB_QUESTIONS = [
@@ -1118,7 +1146,7 @@
       { topic: "Suasana Kota", pinyin: "Yè wǎn, jiēshang liàng qǐ le nuǎnhuo de dēng.", hanzi: "夜晚，街上亮起了暖和的灯。", options: ["Malam hari, lampu hangat menyala di jalan.", "Pagi hari, embun turun di sawah.", "Siang hari, awan menutup matahari.", "Sore hari, angin kencang bertiup.", "Subuh hari, burung berkicau."], answer: 0, exp: { id: "Suasana kota di malam hari.", en: "Evening street atmosphere." }, pedagogy: { kids: "Lampu jalan menyala hangat.", teen: "Arah qǐ (mulai menyala).", adult: "Atmosfer visual nokturnal." } },
       { topic: "Refleksi Diri", pinyin: "Tā zài rìjìběn shàng xiě xià le xīn yuàn.", hanzi: "她在日记本上写下了新愿。", options: ["Ia menulis harapan baru di buku harian.", "Ia merobek halaman buku.", "Ia meminjam pensil warna.", "Ia mengunci kotak musik.", "Ia membaca koran pagi."], answer: 0, exp: { id: "Catatan harapan tokoh.", en: "Character's wish entry." }, pedagogy: { kids: "Menulis harapan di buku harian.", teen: "Arah xià (mencatat).", adult: "Dokumentasi intensionalitas." } },
       { topic: "Komunitas", pinyin: "Cūnminmen yìqǐ dǎsǎo le gōnggòng huāyuán.", hanzi: "村民们一起打扫了公共花园。", options: ["Warga desa bergotong royong membersihkan taman.", "Turis berkemah di tepi danau.", "Pedagang menutup lapak lebih awal.", "Anak-anak bermain layangan.", "Petani memanen jagung."], answer: 0, exp: { id: "Gotong royong dalam cerita.", en: "Community cleanup story." }, pedagogy: { kids: "Warga membersihkan taman.", teen: "Kolektif -men + yìqǐ.", adult: "Kohesi sosial berbasis aksi." } },
-      { topic: "Emosi & Sikap", pinyin: "Dāng tā dǎkāi xìn, yǎnjing liàng le qǐlái.", hanzi: "当他打开信，眼睛亮了起来。", options: ["Saat membuka surat, matanya berbinar.", "Saat menutup pintu, ia menghela napas.", "Saat turun hujan, ia berlari.", "Saat makan siang, ia tertawa.", "Saat pulang kerja, ia lelah."], answer: 0, exp: { id: "Reaksi gembira saat menerima kabar.", en: "Joyful reaction to news." }, pedagogy: { kids: "Mata berbinar senang.", teen: "Klausa dāng... (ketika).", adult: "Metfora ekspresif kegembiraan." } },
+      { topic: "Emosi & Sikap", pinyin: "Dāng tā dǎkāi xìn, yǎnjing liàng le qǐlái.", hanzi: "当他打开信，眼睛亮了起来。", options: ["Saat membuka surat, matanya berbinar.", "Saat menutup pintu, ia menghela napas.", "Saat turun hujan, ia berlari.", "Saat makan siang, ia tertawa.", "Saat pulang kerja, ia lelah."], answer: 0, exp: { id: "Reaksi gembira saat menerima kabar.", en: "Joyful reaction to news." }, pedagogy: { kids: "Mata berbinar senang.", teen: "Klausa dāng... (ketika).", adult: "Metafora ekspresif kegembiraan." } },
       { topic: "Tradisi Lisan", pinyin: "Lǎo rén zài shùxià gěi háizimen jiǎng gùshi.", hanzi: "老人在树下给孩子们讲故事。", options: ["Orang tua bercerita kepada anak-anak di bawah pohon.", "Dokter memeriksa pasien di ruang tamu.", "Sopir membersihkan kaca depan.", "Penjaga toko menghitung uang.", "Pelukis mencampur cat."], answer: 0, exp: { id: "Tradisi bertutur cerita.", en: "Storytelling tradition." }, pedagogy: { kids: "Dongeng di bawah pohon.", teen: "Struktur gěi + penerima.", adult: "Transmisi budaya lisan." } },
       { topic: "Musim & Alam", pinyin: "Zài chūntiān, yuánzi lǐ de huā dōu kāi le.", hanzi: "在春天，院子里的花都开了。", options: ["Di musim semi, bunga di halaman bermekaran.", "Di musim dingin, daun berguguran.", "Di musim gugur, sungai membeku.", "Di musim panas, badai datang.", "Sepanjang tahun, langit gelap."], answer: 0, exp: { id: "Penutup cerita bernuansa harapan.", en: "Hopeful story ending." }, pedagogy: { kids: "Bunga mekar di musim semi.", teen: "Penekanan dōu (semuanya).", adult: "Simbolisme pembaruan musiman." } }
     ];
@@ -1146,14 +1174,66 @@
       { topic: "Nuansa Musim", pinyin: "Qiū fēng qīng fú luò yè guī.", hanzi: "秋风轻拂落叶归。", options: ["Angin gugur membelai daun jatuh kembali ke tanah.", "Embrio bunga tumbuh di balik salju.", "Mentari pagi membangunkan kota.", "Ombak berkejaran di pantai.", "Lentera terbang ke angkasa."], answer: 0, exp: { id: "Penutup syair musim gugur yang damai.", en: "Peaceful autumn closing line." }, pedagogy: { kids: "Angin pelan menjatuhkan daun.", teen: "Verba guī (kembali).", adult: "Resolusi siklik musim gugur." } }
     ];
 
+    const CULTURE_QUESTIONS = [
+      { topic: "Identitas Nusantara", pinyin: "Yìndùníxīyà", hanzi: "印度尼西亚", options: ["Malaysia", "Indonesia", "Singapura", "Filipina", "Brunei"], answer: 1, exp: { id: "Nama resmi negara Indonesia dalam bahasa Mandarin.", en: "Official Mandarin name for Indonesia." }, pedagogy: { kids: "Nama negara kita dalam bahasa Mandarin!", teen: "Sering disingkat menjadi Yìnní (印尼).", adult: "Transliterasi resmi diplomatik." } },
+      { topic: "Warisan Tekstil", pinyin: "bādìkè / làrǎn bù", hanzi: "巴迪克 / 蜡染布", options: ["Kain sutra Cina", "Kain Batik Indonesia", "Topi anyaman", "Sarung tenun", "Karpet wol"], answer: 1, exp: { id: "Batik dikenal sebagai làrǎn (celup lilin) atau transliterasi bādìkè.", en: "Batik is known as wax-resist dyed fabric (làrǎn)." }, pedagogy: { kids: "Kain bermotif indah kebanggaan Indonesia.", teen: "là (lilin) + rǎn (pewarnaan).", adult: "Warisan budaya takbenda UNESCO asal Indonesia." } },
+      { topic: "Kuliner Nusantara", pinyin: "Yìnní chǎofàn", hanzi: "印尼炒饭", options: ["Mie goreng", "Nasi goreng Indonesia", "Bubur ayam", "Sate ayam", "Soto betawi"], answer: 1, exp: { id: "chǎofàn berarti nasi goreng.", en: "chǎofàn means fried rice." }, pedagogy: { kids: "Makanan favorit banyak orang di rumah!", teen: "Gabungan Yìnní + chǎo (tumis) + fàn (nasi).", adult: "Ikon diplomasi kuliner Indonesia." } },
+      { topic: "Kuliner Nusantara", pinyin: "shādēi", hanzi: "沙爹", options: ["Rendang", "Gado-gado", "Sate", "Bakso", "Pempek"], answer: 2, exp: { id: "Transliterasi Mandarin untuk sate.", en: "Mandarin transliteration for satay." }, pedagogy: { kids: "Daging tusuk dibakar dengan bumbu kacang.", teen: "Contoh kata serapan bunyi dari Melayu/Indonesia.", adult: "Adaptasi fonetik kuliner Asia Tenggara." } },
+      { topic: "Kuliner Nusantara", pinyin: "rěndāng / bādāng niúròu", hanzi: "仁当 / 巴东牛肉", options: ["Rawon", "Rendang daging sapi Padang", "Sop buntut", "Semur daging", "Dendeng"], answer: 1, exp: { id: "bādāng niúròu merujuk pada Rendang khas Padang.", en: "Padang-style braised beef rendang." }, pedagogy: { kids: "Masakan daging yang dimasak lama dengan santan.", teen: "bādāng = Padang, niúròu = daging sapi.", adult: "Representasi gastronomi Minangkabau." } },
+      { topic: "Sejarah & Candi", pinyin: "Póluófútú", hanzi: "婆罗浮屠", options: ["Candi Prambanan", "Candi Borobudur", "Taman Mini", "Monas", "Istana Negara"], answer: 1, exp: { id: "Nama Mandarin untuk Candi Borobudur di Jawa Tengah.", en: "Mandarin name for Borobudur Temple." }, pedagogy: { kids: "Candi besar berundak di Jawa Tengah.", teen: "Situs warisan dunia UNESCO.", adult: "Monumen Buddha Mahayana terbesar di dunia." } },
+      { topic: "Seni Pertunjukan", pinyin: "píyǐngxì (Yìnní)", hanzi: "印尼皮影戏", options: ["Tari piring", "Wayang kulit Indonesia", "Reog Ponorogo", "Pencak silat", "Barongsai"], answer: 1, exp: { id: "píyǐngxì berarti teater bayangan kulit (wayang kulit).", en: "Shadow puppet theater (Wayang Kulit)." }, pedagogy: { kids: "Boneka kulit yang dimainkan di belakang layar.", teen: "pí (kulit) + yǐng (bayangan) + xì (drama).", adult: "Tradisi pertunjukan filosofis Jawa & Bali." } },
+      { topic: "Musik Tradisional", pinyin: "jiāměilán", hanzi: "甘美兰", options: ["Orkestra Gamelan", "Suling bambu", "Gitar akustik", "Biola klasik", "Drum modern"], answer: 0, exp: { id: "Transliterasi Mandarin untuk ansambel musik Gamelan.", en: "Transliteration for Gamelan ensemble." }, pedagogy: { kids: "Alat musik pukul dari Jawa dan Bali.", teen: "Ansambel gong dan metalofon.", adult: "Estetika musik siklik Nusantara." } },
+      { topic: "Musik Tradisional", pinyin: "ángkèlóng", hanzi: "昂格隆", options: ["Sasando", "Angklung", "Kolintang", "Kendang", "Tifa"], answer: 1, exp: { id: "Alat musik bambu tradisional dari Jawa Barat.", en: "Traditional bamboo musical instrument from West Java." }, pedagogy: { kids: "Digoyang agar berbunyi merdu bersama teman!", teen: "Terbuat dari bambu, dimainkan kolektif.", adult: "Simbol harmoni kolaboratif Sunda." } },
+      { topic: "Tari Tradisional", pinyin: "Bālí dǎo wǔdǎo", hanzi: "巴厘岛舞蹈", options: ["Tari Bali", "Tari Saman", "Tari Tor-tor", "Tari Jaipong", "Tari Piring"], answer: 0, exp: { id: "Bālí dǎo = Pulau Bali, wǔdǎo = tarian.", en: "Balinese dance." }, pedagogy: { kids: "Tarian dengan gerakan mata dan tangan indah.", teen: "dǎo berarti pulau.", adult: "Seni pertunjukan sakral & wisata budaya Bali." } },
+      { topic: "Nilai Budaya", pinyin: "hùzhù hézuò", hanzi: "互助合作", options: ["Persaingan bebas", "Gotong royong", "Bekerja sendiri", "Beristirahat", "Bepergian"], answer: 1, exp: { id: "Padanan nilai gotong royong (saling membantu & bekerja sama).", en: "Mutual cooperation (gotong royong)." }, pedagogy: { kids: "Bersama-sama membersihkan kelas atau taman.", teen: "hùzhù (saling bantu) + hézuò (kerja sama).", adult: "Etos komunal inti masyarakat Indonesia." } },
+      { topic: "Semboyan Negara", pinyin: "Cún yì qiú tóng / Duōyuán tǒngyī", hanzi: "多元统一", options: ["Cepat dan kuat", "Bhinneka Tunggal Ika (Beragam namun satu)", "Maju bersama", "Kerja keras", "Hidup sehat"], answer: 1, exp: { id: "Makna semboyan Bhinneka Tunggal Ika: bersatu dalam keberagaman.", en: "Unity in Diversity." }, pedagogy: { kids: "Berbeda suku dan bahasa tapi tetap satu teman.", teen: "duōyuán (beragam) + tǒngyī (bersatu).", adult: "Filsafat pluralisme kebangsaan Indonesia." } },
+      { topic: "Fauna Endemik", pinyin: "Kēmóduō jùxī", hanzi: "科莫多巨蜥", options: ["Harimau Sumatra", "Komodo", "Orangutan", "Burung Cenderawasih", "Badak Jawa"], answer: 1, exp: { id: "jùxī berarti kadal raksasa.", en: "Komodo dragon." }, pedagogy: { kids: "Kadal besar yang hidup di Pulau Komodo.", teen: "jù (raksasa) + xī (kadal).", adult: "Spesies endemik konservasi dunia." } },
+      { topic: "Geografi & Kota", pinyin: "Yǎjiādá", hanzi: "雅加达", options: ["Surabaya", "Bandung", "Jakarta", "Yogyakarta", "Medan"], answer: 2, exp: { id: "Nama Mandarin untuk kota Jakarta.", en: "Mandarin name for Jakarta." }, pedagogy: { kids: "Kota besar tempat Monas berada.", teen: "Transliterasi kota metropolitan Indonesia.", adult: "Pusat ekonomi dan sejarah ibu kota." } },
+      { topic: "Geografi & Kota", pinyin: "Rìrě", hanzi: "日惹", options: ["Solo", "Yogyakarta", "Semarang", "Denpasar", "Makassar"], answer: 1, exp: { id: "Nama Mandarin untuk kota Yogyakarta.", en: "Mandarin name for Yogyakarta." }, pedagogy: { kids: "Kota budaya dekat Candi Borobudur.", teen: "Singkatan fonetik Jogja/Yogyakarta.", adult: "Pusat kebudayaan Jawa klasik." } },
+      { topic: "Seni Bela Diri", pinyin: "Yìnní wǔshù / Bāncǎ sīlā", hanzi: "印尼武术", options: ["Karate", "Pencak Silat", "Taekwondo", "Judo", "Anggar"], answer: 1, exp: { id: "Seni bela diri tradisional Indonesia.", en: "Traditional Indonesian martial art." }, pedagogy: { kids: "Olahraga bela diri asli Indonesia.", teen: "wǔshù (seni bela diri).", adult: "Tradisi ketahanan fisik dan budaya." } },
+      { topic: "Buah Tropis", pinyin: "liúlián", hanzi: "榴莲", options: ["Mangga", "Durian", "Pisang", "Rambutan", "Manggis"], answer: 1, exp: { id: "Buah tropis berduri yang sangat populer di Indonesia.", en: "Durian, the king of tropical fruits." }, pedagogy: { kids: "Kulitnya berduri tapi aromanya khas.", teen: "Salah satu kata buah tropis paling terkenal.", adult: "Komoditas agrikultur tropis." } },
+      { topic: "Kerajinan & Rumah", pinyin: "chuántǒng fángwū", hanzi: "传统房屋", options: ["Gedung pencakar langit", "Rumah adat tradisional", "Stasiun kereta", "Kantor pos", "Pasar swalayan"], answer: 1, exp: { id: "chuántǒng = tradisional, fángwū = rumah.", en: "Traditional house (rumah adat)." }, pedagogy: { kids: "Seperti Rumah Gadang atau Tongkonan.", teen: "Arsitektur khas tiap daerah di Indonesia.", adult: "Representasi kearifan lokal arsitektural." } },
+      { topic: "Hari Besar", pinyin: "Yìnní dúlì rì", hanzi: "印尼独立日", options: ["Hari Kartini", "Hari Kemerdekaan Indonesia", "Hari Batik", "Tahun Baru", "Hari Pendidikan"], answer: 1, exp: { id: "dúlì rì berarti Hari Kemerdekaan (17 Agustus).", en: "Indonesian Independence Day (August 17)." }, pedagogy: { kids: "Perayaan 17 Agustus dengan lomba seru!", teen: "dúlì (merdeka) + rì (hari).", adult: "Peringatan historis proklamasi 1945." } },
+      { topic: "Sopan Santun Nusantara", pinyin: "rèqíng hàokè", hanzi: "热情好客", options: ["Sombong", "Ramah dan suka menyambut tamu", "Pemalu", "Pendiam", "Tergesa-gesa"], answer: 1, exp: { id: "Ciri khas keramahan masyarakat Indonesia.", en: "Warm and hospitable." }, pedagogy: { kids: "Selalu tersenyum dan menyapa tamu.", teen: "rèqíng (hangat) + hàokè (ramah tamu).", adult: "Karakter sosial keramahan Nusantara." } }
+    ];
+
+    const SOCIAL_QUESTIONS = [
+      { topic: "Sopan Santun", pinyin: "duì bu qǐ", hanzi: "对不起", options: ["Terima kasih", "Permisi / Maaf", "Selamat tinggal", "Tidak apa-apa", "Hati-hati"], answer: 1, exp: { id: "Ungkapan meminta maaf saat melakukan kesalahan.", en: "Expression to apologize." }, pedagogy: { kids: "Ucapkan jika tidak sengaja menyenggol teman.", teen: "Bisa dijawab dengan méi guānxi.", adult: "Tanggung jawab etis dalam komunikasi." } },
+      { topic: "Sopan Santun", pinyin: "méi guān xi", hanzi: "没关系", options: ["Jangan datang", "Tidak apa-apa", "Sangat mahal", "Ayo makan", "Selamat pagi"], answer: 1, exp: { id: "Jawaban untuk menerima permintaan maaf.", en: "It doesn't matter / No problem." }, pedagogy: { kids: "Artinya kamu sudah memaafkan temanmu.", teen: "Pasangan respons dari duìbuqǐ.", adult: "Penghilang ketegangan interpersonal." } },
+      { topic: "Sopan Santun", pinyin: "qǐng wèn", hanzi: "请问", options: ["Tolong keluar", "Permisi, boleh tanya?", "Duduk di sini", "Jangan bicara", "Tunggu sebentar"], answer: 1, exp: { id: "Frasa sopan untuk mengawali pertanyaan.", en: "Polite phrase before asking a question." }, pedagogy: { kids: "Cara sopan bertanya kepada guru atau orang tua.", teen: "qǐng (silakan/tolong) + wèn (tanya).", adult: "Etika pembuka interaksi formal." } },
+      { topic: "Sopan Santun", pinyin: "bú kè qi", hanzi: "不客气", options: ["Sama-sama / Jangan sungkan", "Silakan duduk", "Sampai jumpa", "Hati-hati di jalan", "Sudah malam"], answer: 0, exp: { id: "Respons sopan atas ucapan terima kasih.", en: "You're welcome / Don't stand on ceremony." }, pedagogy: { kids: "Balasan jika teman bilang xièxie.", teen: "Harfiah 'tidak usah sungkan'.", adult: "Menjaga kehangatan relasi timbal balik." } },
+      { topic: "Keluarga & Hormat", pinyin: "zūn jìng lǎo rén", hanzi: "尊敬老人", options: ["Mengabaikan orang tua", "Menghormati orang tua/lansia", "Bermain di jalan", "Tidur larut malam", "Membeli mainan"], answer: 1, exp: { id: "Nilai universal menghormati orang yang lebih tua.", en: "Respecting elders." }, pedagogy: { kids: "Berbicara lembut pada kakek dan nenek.", teen: "zūnjìng berarti menghormati.", adult: "Fondasi etika lintas generasi." } },
+      { topic: "Persahabatan", pinyin: "hù xiāng bāng zhù", hanzi: "互相帮助", options: ["Saling menghindar", "Saling membantu", "Saling menyalahkan", "Bekerja sendiri", "Berdebat"], answer: 1, exp: { id: "hùxiāng = saling, bāngzhù = membantu.", en: "Helping each other." }, pedagogy: { kids: "Meminjamkan pensil atau membantu merapikan mainan.", teen: "Kunci pertemanan dan kerja kelompok.", adult: "Kolaborasi suportif dalam komunitas." } },
+      { topic: "Komunikasi & Empati", pinyin: "qīng tīng bié rén", hanzi: "倾听别人", options: ["Memotong pembicaraan", "Mendengarkan orang lain dengan saksama", "Pergi meninggalkan ruang", "Berteriak keras", "Melihat ponsel terus"], answer: 1, exp: { id: "qīngtīng berarti mendengarkan dengan penuh perhatian.", en: "Listening attentively to others." }, pedagogy: { kids: "Dengarkan dulu saat teman sedang bercerita.", teen: "Keterampilan penting dalam diskusi.", adult: "Kompetensi empati & kepemimpinan." } },
+      { topic: "Tanggung Jawab", pinyin: "shǒu shí", hanzi: "守时", options: ["Datang terlambat", "Tepat waktu", "Lupa janji", "Pulang cepat", "Membatalkan acara"], answer: 1, exp: { id: "Menepati waktu sesuai kesepakatan.", en: "Being punctual." }, pedagogy: { kids: "Masuk kelas sebelum bel berbunyi.", teen: "Menghargai waktu teman satu tim.", adult: "Integritas dasar dalam relasi profesional." } },
+      { topic: "Kejujuran", pinyin: "chéng shí", hanzi: "诚实", options: ["Berbohong", "Jujur", "Malas", "Curang", "Takut"], answer: 1, exp: { id: "Berkata dan bertindak jujur.", en: "Honest." }, pedagogy: { kids: "Berkata benar walau sedang salah.", teen: "Membangun kepercayaan dengan teman.", adult: "Modal sosial utama dalam kemitraan." } },
+      { topic: "Toleransi", pinyin: "zūn zhòng chā yì", hanzi: "尊重差异", options: ["Memaksa semua sama", "Menghormati perbedaan", "Mengejek teman", "Menutup diri", "Memilih-milih teman"], answer: 1, exp: { id: "chāyì berarti perbedaan.", en: "Respecting differences." }, pedagogy: { kids: "Tetap berteman meski beda hobi atau daerah.", teen: "Menghargai pendapat berbeda di kelas.", adult: "Inklusivitas dalam masyarakat majemuk." } },
+      { topic: "Kerja Sama Tim", pinyin: "tuán duì hé zuò", hanzi: "团队合作", options: ["Kerja sendiri", "Kerja sama tim", "Berlibur", "Beristirahat", "Bertengkar"], answer: 1, exp: { id: "tuánduì = tim, hézuò = kerja sama.", en: "Teamwork." }, pedagogy: { kids: "Bermain bersama agar menang.", teen: "Menyelesaikan tugas kelompok bersama.", adult: "Sinergi pencapaian target bersama." } },
+      { topic: "Apresiasi", pinyin: "zàn měi bié rén", hanzi: "赞美别人", options: ["Mengkritik keras", "Memuji / mengapresiasi orang lain", "Mengeluh", "Menghindar", "Menyuruh"], answer: 1, exp: { id: "Memberi pujian yang tulus kepada orang lain.", en: "Praising/complimenting others." }, pedagogy: { kids: "Bilang 'kamu hebat!' saat teman berhasil.", teen: "Meningkatkan rasa percaya diri teman.", adult: "Penguatan positif dalam lingkungan kerja." } },
+      { topic: "Resolusi Konflik", pinyin: "hé píng jiě jué", hanzi: "和平解决", options: ["Bertengkar", "Menyelesaikan dengan damai", "Mengabaikan masalah", "Menyalahkan orang lain", "Pergi menjauh"], answer: 1, exp: { id: "hépíng = damai, jiějué = menyelesaikan.", en: "Resolving peacefully." }, pedagogy: { kids: "Bicara baik-baik tanpa marah saat berbeda mau.", teen: "Mengutamakan dialog saat terjadi salah paham.", adult: "Negosiasi konstruktif berbasis solusi." } },
+      { topic: "Sopan Santun Digital", pinyin: "lǐ mào fā yán", hanzi: "礼貌发言", options: ["Berbicara kasar", "Berbicara/berkomentar dengan sopan", "Menyebar gosip", "Mengabaikan pesan", "Berteriak"], answer: 1, exp: { id: "lǐmào = sopan, fāyán = menyampaikan pendapat.", en: "Speaking/commenting politely." }, pedagogy: { kids: "Gunakan kata-kata baik di chat dan sekolah.", teen: "Etika berkomentar di media sosial.", adult: "Komunikasi asertif dan santun." } },
+      { topic: "Kepedulian", pinyin: "guān xīn péng you", hanzi: "关心朋友", options: ["Acuh tak acuh", "Peduli pada teman", "Iri hati", "Melupakan teman", "Marah-marah"], answer: 1, exp: { id: "Menunjukkan perhatian kepada keadaan teman.", en: "Caring about friends." }, pedagogy: { kids: "Menanyakan kabar teman yang sedang sakit.", teen: "Hadir saat teman membutuhkan dukungan.", adult: "Memelihara kualitas jaringan sosial." } },
+      { topic: "Berbagi", pinyin: "fēn xiǎng", hanzi: "分享", options: ["Menyembunyikan", "Berbagi", "Mengambil", "Membuang", "Menjual"], answer: 1, exp: { id: "Berbagi benda, waktu, atau pengetahuan.", en: "To share." }, pedagogy: { kids: "Berbagi bekal atau mainan dengan teman.", teen: "Berbagi catatan pelajaran.", adult: "Berbagi wawasan dan pengalaman." } },
+      { topic: "Kesabaran", pinyin: "nài xīn", hanzi: "耐心", options: ["Tergesa-gesa", "Sabar", "Cepat marah", "Bosan", "Ragu"], answer: 1, exp: { id: "Sikap tenang dan sabar menghadapi situasi.", en: "Patient." }, pedagogy: { kids: "Antre dengan tertib saat membeli makanan.", teen: "Tidak mudah emosi saat berdiskusi.", adult: "Regulasi emosi dalam hubungan jangka panjang." } },
+      { topic: "Menepati Janji", pinyin: "xìn shǒu chéng nuò", hanzi: "信守承诺", options: ["Ingkar janji", "Menepati janji", "Lupa waktu", "Berubah pikiran", "Menunda"], answer: 1, exp: { id: "chéngnuò berarti janji/komitmen.", en: "Keeping promises." }, pedagogy: { kids: "Lakukan apa yang sudah kamu janjikan.", teen: "Menjaga kepercayaan teman.", adult: "Kredibilitas dan akuntabilitas personal." } },
+      { topic: "Keramahan", pinyin: "wēi xiào", hanzi: "微笑", options: ["Cemberut", "Tersenyum ramah", "Menangis", "Terkejut", "Mengantuk"], answer: 1, exp: { id: "Senyum ringan yang mencairkan suasana.", en: "Smile." }, pedagogy: { kids: "Senyum membuatmu mudah punya teman baru.", teen: "Bahasa tubuh positif saat berkenalan.", adult: "Isyarat non-verbal keterbukaan." } },
+      { topic: "Rasa Syukur", pinyin: "gǎn ēn", hanzi: "感恩", options: ["Mengeluh", "Bersyukur / berterima kasih", "Sombong", "Pelit", "Marah"], answer: 1, exp: { id: "Rasa terima kasih dan syukur yang mendalam.", en: "Gratitude / thankfulness." }, pedagogy: { kids: "Bersyukur atas keluarga dan teman.", teen: "Menghargai usaha orang-orang di sekitar.", adult: "Sikap reflektif yang memperkuat ikatan sosial." } }
+    ];
+
     const QUESTION_BANKS = {
       vocab: VOCAB_QUESTIONS,
       story: STORY_QUESTIONS,
-      poem: POEM_QUESTIONS
+      poem: POEM_QUESTIONS,
+      culture: CULTURE_QUESTIONS,
+      social: SOCIAL_QUESTIONS
     };
 
     function normalizeAgeGroup(val) {
       return ALLOWED_AGE_GROUPS.includes(val) ? val : "adult";
+    }
+
+    function normalizeCategory(val) {
+      return ALLOWED_CATEGORIES.includes(val) ? val : "vocab";
     }
 
     function ageGroupLabel(age = state.ageGroup, lang = state.lang) {
@@ -1216,8 +1296,8 @@
         timerStopped: false,
         secondsPerQuestion: 30,
         index: 0,
-        answersByCat: { vocab: {}, story: {}, poem: {} },
-        answerTimestampsByCat: { vocab: {}, story: {}, poem: {} },
+        answersByCat: { vocab: {}, story: {}, poem: {}, culture: {}, social: {} },
+        answerTimestampsByCat: { vocab: {}, story: {}, poem: {}, culture: {}, social: {} },
         questionShownAt: null,
         retryWrongOnly: false,
         retryQueue: [],
@@ -1246,26 +1326,32 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(KEY_STATE) || localStorage.getItem("pinyin_meaning_quiz_state_v6");
+        const raw = localStorage.getItem(KEY_STATE) || localStorage.getItem("pinyin_meaning_quiz_state_v7") || localStorage.getItem("pinyin_meaning_quiz_state_v6");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const normalizedAge = normalizeAgeGroup(parsed.ageGroup);
+        const normalizedCat = normalizeCategory(parsed.category);
         const normalizedDuration = normalizeTotalDuration(parsed.secondsPerQuestion);
         const base = {
           ...defaultState(),
           ...parsed,
           ageGroup: normalizedAge,
+          category: normalizedCat,
           secondsPerQuestion: normalizedDuration,
           timeLeft: typeof parsed.timeLeft === "number" ? parsed.timeLeft : normalizedDuration,
           answersByCat: {
             vocab: (parsed.answersByCat && parsed.answersByCat.vocab) || {},
             story: (parsed.answersByCat && parsed.answersByCat.story) || {},
-            poem: (parsed.answersByCat && parsed.answersByCat.poem) || {}
+            poem: (parsed.answersByCat && parsed.answersByCat.poem) || {},
+            culture: (parsed.answersByCat && parsed.answersByCat.culture) || {},
+            social: (parsed.answersByCat && parsed.answersByCat.social) || {}
           },
           answerTimestampsByCat: {
             vocab: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.vocab) || {},
             story: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.story) || {},
-            poem: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.poem) || {}
+            poem: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.poem) || {},
+            culture: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.culture) || {},
+            social: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.social) || {}
           },
           retryQueue: Array.isArray(parsed.retryQueue) ? parsed.retryQueue : []
         };
@@ -1281,7 +1367,7 @@
 
     function loadHistory() {
       try {
-        const raw = localStorage.getItem(KEY_HISTORY) || localStorage.getItem("pinyin_meaning_quiz_history_v6");
+        const raw = localStorage.getItem(KEY_HISTORY) || localStorage.getItem("pinyin_meaning_quiz_history_v7") || localStorage.getItem("pinyin_meaning_quiz_history_v6");
         const parsed = raw ? JSON.parse(raw) : [];
         return enforceHistoryQuota(parsed, MAX_ATTEMPTS_PER_NAME);
       } catch {
@@ -1291,7 +1377,7 @@
 
     let state = loadState();
     let history = loadHistory();
-    let clientIp = localStorage.getItem(KEY_IP) || localStorage.getItem("pinyin_meaning_quiz_client_ip_v6") || "Detecting...";
+    let clientIp = localStorage.getItem(KEY_IP) || localStorage.getItem("pinyin_meaning_quiz_client_ip_v7") || localStorage.getItem("pinyin_meaning_quiz_client_ip_v6") || "Detecting...";
     let intervalId = null;
     let advanceTimeoutId = null;
     let isSpeaking = false;
@@ -1499,7 +1585,7 @@
       }
 
       const now = new Date();
-      const dayOfWeek = now.getDay(); // 0=Sun
+      const dayOfWeek = now.getDay();
       const diffToMonday = (dayOfWeek + 6) % 7;
       const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
       weekStart.setHours(0, 0, 0, 0);
@@ -1517,7 +1603,7 @@
     }
 
     function buildParticipantSummary(nameFilter = fullName()) {
-      const cats = ["vocab", "story", "poem"];
+      const cats = ALLOWED_CATEGORIES;
       const byCategory = {};
       const topicStats = new Map();
       const durations = [];
@@ -1562,9 +1648,7 @@
         `Target Mingguan: ${streakInfo.weeklySessions}/${streakInfo.weeklyTarget} sesi`,
         `Rata-rata Waktu / Soal: ${avgTimeSec} detik`,
         `Akurasi per Kategori:`,
-        `  - ${byCategory.vocab.label}: ${byCategory.vocab.accuracy}% (${byCategory.vocab.correct}/${byCategory.vocab.answered} terjawab, ${byCategory.vocab.pct}% total)`,
-        `  - ${byCategory.story.label}: ${byCategory.story.accuracy}% (${byCategory.story.correct}/${byCategory.story.answered} terjawab, ${byCategory.story.pct}% total)`,
-        `  - ${byCategory.poem.label}: ${byCategory.poem.accuracy}% (${byCategory.poem.correct}/${byCategory.poem.answered} terjawab, ${byCategory.poem.pct}% total)`,
+        ...cats.map(c => `  - ${byCategory[c].label}: ${byCategory[c].accuracy}% (${byCategory[c].correct}/${byCategory[c].answered} terjawab, ${byCategory[c].pct}% total)`),
         `3 Topik Terlemah: ${weakestTopics.length ? weakestTopics.map(w => `${w.topic} (${w.acc}%)`).join(", ") : "Belum ada data"}`
       ];
 
@@ -1708,7 +1792,7 @@
       stopIntervalOnly();
       const prevTimerEnabled = state.timerEnabled;
       const prevDuration = normalizeTotalDuration(state.secondsPerQuestion);
-      state.category = document.getElementById("categorySelect").value;
+      state.category = normalizeCategory(document.getElementById("categorySelect").value);
       state.retryWrongOnly = false;
       state.retryQueue = [];
       state.index = 0;
@@ -1800,7 +1884,7 @@
       clearPendingAdvance();
       stopIntervalOnly();
       state.ageGroup = normalizeAgeGroup(document.getElementById("ageSelect").value);
-      state.category = document.getElementById("categorySelect").value;
+      state.category = normalizeCategory(document.getElementById("categorySelect").value);
       state.timerEnabled = document.getElementById("timerMode").value === "on";
       state.secondsPerQuestion = normalizeTotalDuration(document.getElementById("secPerQ").value);
       state.sessionStarted = true;
@@ -2027,6 +2111,12 @@
       assert(AGE_PROFILES.kids.recommendedDuration === 90, "kids timer recommendation 90s");
       assert(AGE_PROFILES.kids.weeklyTarget === 5, "kids weekly target 5");
 
+      assert(normalizeCategory("culture") === "culture", "culture category valid");
+      assert(normalizeCategory("social") === "social", "social category valid");
+      assert(QUESTION_BANKS.culture.length === 20, "culture bank has 20 questions");
+      assert(QUESTION_BANKS.social.length === 20, "social bank has 20 questions");
+      assert(!I18N.id.sub.includes("Adaptif sesuai usia"), "removed subtitle phrase ID");
+
       assert(normalizeTotalDuration(30) === 30, "timer 30s valid");
       assert(normalizeTotalDuration(999) === 30, "timer fallback 30s");
 
@@ -2041,7 +2131,7 @@
 
       assert(toLocalDateKey(new Date(2026, 11, 28, 23, 59)) === "2026-12-28", "local date key");
       const summary = buildParticipantSummary("Test User");
-      assert(typeof summary.text === "string" && summary.text.includes("3 Topik Terlemah"), "participant summary text");
+      assert(typeof summary.text === "string" && summary.text.includes("Budaya Indonesia"), "summary includes culture");
 
       assert(Array.isArray(CHANGE_LOG) && CHANGE_LOG.length > 0, "changelog present");
 
@@ -2359,6 +2449,8 @@
       document.getElementById("optVocab").textContent = t.catVocab;
       document.getElementById("optStory").textContent = t.catStory;
       document.getElementById("optPoem").textContent = t.catPoem;
+      document.getElementById("optCulture").textContent = t.catCulture;
+      document.getElementById("optSocial").textContent = t.catSocial;
       document.getElementById("lblTimerMode").textContent = t.timerMode;
       document.getElementById("optOff").textContent = t.timerOff;
       document.getElementById("optOn").textContent = t.timerOn;
@@ -2370,7 +2462,7 @@
       document.getElementById("firstName").value = state.firstName;
       document.getElementById("lastName").value = state.lastName;
       document.getElementById("ageSelect").value = age;
-      document.getElementById("categorySelect").value = state.category;
+      document.getElementById("categorySelect").value = normalizeCategory(state.category);
       document.getElementById("timerMode").value = state.timerEnabled ? "on" : "off";
       document.getElementById("secPerQ").value = String(normalizeTotalDuration(state.secondsPerQuestion));
       renderNameValidationUI();
