@@ -40,7 +40,7 @@
     }
 
     .app {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: clamp(16px, 3vw, 32px);
     }
@@ -288,7 +288,7 @@
       color: var(--muted);
     }
 
-    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .badge {
       background: var(--primary-soft);
@@ -297,6 +297,11 @@
       font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
     }
 
     .prompt {
@@ -323,11 +328,25 @@
       white-space: pre-line;
     }
 
+    .audio-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .age-coach {
       margin-top: 10px;
       font-size: 0.84rem;
       color: var(--primary);
       font-weight: 600;
+    }
+
+    .pedagogy-note {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     .options {
@@ -458,6 +477,43 @@
       padding-left: 18px;
     }
 
+    .summary-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .summary-text {
+      width: 100%;
+      min-height: 150px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+      resize: vertical;
+    }
+
     .changelog-box {
       margin-top: 16px;
       padding: 12px 14px;
@@ -568,6 +624,13 @@
     }
 
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media print {
+      body { background: #fff; }
+      #setupPanel, .topbar, .stats, .progress-track, #pagerWrap, .toast, .no-print { display: none !important; }
+      .panel { box-shadow: none; border: 0; padding: 0; }
+      .summary-text { border: 1px solid #cbd5e1; min-height: 220px; }
+    }
   </style>
 </head>
 <body>
@@ -685,7 +748,6 @@
     const ALLOWED_AGE_GROUPS = ["kids", "teen", "adult"];
     const MAX_ATTEMPTS_PER_NAME = 3;
 
-    // Governance: perubahan rumus akurasi, durasi timer, kelompok usia, atau format sertifikat wajib melalui change log & uji regresi.
     const CHANGE_LOG = [
       {
         version: "v6.1-governance",
@@ -704,44 +766,86 @@
         timerDurations: ALLOWED_TOTAL_DURATIONS,
         certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group)",
         notes: "Menambahkan ide belajar Mandarin berbasis usia (Anak 6-12, Remaja 13-17, Dewasa 18+), saran durasi timer, coaching prompt, histori usia, dan sertifikat."
+      },
+      {
+        version: "v8.0-pedagogy-audio-retry-summary-streak",
+        date: "2026-12-28",
+        scope: "zh-CN-tts + wrong-only-retry + age-pedagogy + participant-summary + local-streak",
+        accuracyFormula: "answered ? Math.round((correct / answered) * 100) : 0; pct = Math.round((correct / total) * 100)",
+        timerDurations: ALLOWED_TOTAL_DURATIONS,
+        certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group & weekly target)",
+        notes: "Menambahkan Dengar (zh-CN), Ulangi Soal Salah Saja, kualitas pedagogis per kelompok usia, Ringkasan cetak/teks per peserta (akurasi per kategori, rata-rata waktu, 3 topik terlemah), serta streak harian lokal & target mingguan."
       }
     ];
 
     const AGE_PROFILES = {
       kids: {
         recommendedDuration: 90,
+        weeklyTarget: 5,
+        speechRate: 0.82,
         label: { id: "Anak (6–12 th)", en: "Kids (6–12 yrs)" },
         tip: {
-          id: "Fokus nada Pinyin & asosiasi gambar/benda sehari-hari. Saran timer: 90 detik.",
-          en: "Focus on Pinyin tones & everyday visual associations. Recommended timer: 90s."
+          id: "Fokus nada Pinyin & asosiasi gambar/benda sehari-hari. Saran timer: 90 detik · Target: 5 sesi/minggu.",
+          en: "Focus on Pinyin tones & everyday visual associations. Recommended timer: 90s · Target: 5 sessions/wk."
         },
         coach: {
           id: "Tips Usia Anak: Ucapkan nada Pinyin dengan lantang lalu hubungkan dengan benda di sekitar.",
           en: "Kids Tip: Say the Pinyin tone out loud and link it to objects around you."
+        },
+        pedagogyTag: {
+          id: "Pedagogi Anak: Visual, ritme lambat (0.82x), & arti literal sederhana",
+          en: "Kids Pedagogy: Visual, slower pace (0.82x), & simple literal meaning"
+        },
+        promptPrefix: {
+          vocab: "Kata sehari-hari — ",
+          story: "Cerita pendek — ",
+          poem: "Bait gambar — "
         }
       },
       teen: {
         recommendedDuration: 60,
+        weeklyTarget: 4,
+        speechRate: 0.96,
         label: { id: "Remaja (13–17 th)", en: "Teens (13–17 yrs)" },
         tip: {
-          id: "Fokus konteks kalimat cerita, sinonim/antonim, & kecepatan baca. Saran timer: 60 detik.",
-          en: "Focus on story context, contrasts, & reading pace. Recommended timer: 60s."
+          id: "Fokus konteks kalimat cerita, sinonim/antonim, & kecepatan baca. Saran timer: 60 detik · Target: 4 sesi/minggu.",
+          en: "Focus on story context, contrasts, & reading pace. Recommended timer: 60s · Target: 4 sessions/wk."
         },
         coach: {
           id: "Tips Usia Remaja: Perhatikan kata kerja & keterangan waktu (jīntiān, míngtiān) sebelum memilih.",
           en: "Teen Tip: Spot verbs and time markers (jīntiān, míngtiān) before picking an option."
+        },
+        pedagogyTag: {
+          id: "Pedagogi Remaja: Konteks kalimat, struktur gramatikal, & kecepatan normal",
+          en: "Teen Pedagogy: Sentence context, grammar cues, & natural pace"
+        },
+        promptPrefix: {
+          vocab: "Konteks kosakata — ",
+          story: "Analisis alur cerita — ",
+          poem: "Makna & citra bait — "
         }
       },
       adult: {
         recommendedDuration: 30,
+        weeklyTarget: 3,
+        speechRate: 1.05,
         label: { id: "Dewasa (18+ th)", en: "Adults (18+ yrs)" },
         tip: {
-          id: "Fokus nuansa idiomatik, makna filosofis puisi, & efisiensi waktu. Saran timer: 30 detik.",
-          en: "Focus on idiomatic nuance, poetic philosophy, & time efficiency. Recommended timer: 30s."
+          id: "Fokus nuansa idiomatik, makna filosofis puisi, & efisiensi waktu. Saran timer: 30 detik · Target: 3 sesi/minggu.",
+          en: "Focus on idiomatic nuance, poetic philosophy, & time efficiency. Recommended timer: 30s · Target: 3 sessions/wk."
         },
         coach: {
           id: "Tips Usia Dewasa: Tangkap citra kunci & pesan moral/filosofis dari frasa atau bait.",
           en: "Adult Tip: Anchor on key imagery and the moral/philosophical takeaway."
+        },
+        pedagogyTag: {
+          id: "Pedagogi Dewasa: Nuansa idiomatik, filosofi, & efisiensi analisis",
+          en: "Adult Pedagogy: Idiomatic nuance, philosophy, & analytical efficiency"
+        },
+        promptPrefix: {
+          vocab: "Nuansa leksikal — ",
+          story: "Inti naratif — ",
+          poem: "Filosofi & simbolisme — "
         }
       }
     };
@@ -749,7 +853,7 @@
     const I18N = {
       id: {
         title: "Kuis Arti Kosakata, Cerita & Puisi Pinyin",
-        sub: "Belajar sambil bermain · Adaptif sesuai usia",
+        sub: "Belajar sambil bermain · Adaptif sesuai usia · Audio zh-CN",
         history: "Histori",
         certTab: "Sertifikat",
         clear: "Clear Storage",
@@ -796,6 +900,13 @@
         kAcc: "Akurasi",
         kTimer: "Sisa Waktu Total",
         qOf: (i, n) => `Soal ${i} dari ${n}`,
+        listenBtn: "Dengar (zh-CN)",
+        stopListenBtn: "Stop Audio",
+        ttsUnavailable: "Browser tidak mendukung audio zh-CN (Web Speech API).",
+        retryWrongBtn: "Ulangi Soal Salah Saja",
+        exitRetryBtn: "Keluar Mode Salah Saja",
+        noWrongToast: "Tidak ada soal salah pada kategori ini.",
+        retryModeBadge: "Mode Salah Saja",
         prompt: {
           vocab: "Apa arti dari kosakata Pinyin berikut?",
           story: "Apa makna utama dari cuplikan cerita Pinyin berikut?",
@@ -824,6 +935,14 @@
         autoTag: "Auto-saved",
         stoppedTag: "Stopped",
         ipLbl: "IP",
+        summaryTitle: "Ringkasan Cetak / Teks per Peserta",
+        copySummary: "Salin Teks Ringkasan",
+        printSummary: "Cetak Ringkasan",
+        summaryCopied: "Ringkasan teks berhasil disalin.",
+        streakLbl: "Streak Harian (Lokal)",
+        weeklyLbl: "Target Mingguan",
+        avgTimeLbl: "Rata-rata Waktu / Soal",
+        weakestLbl: "3 Topik Terlemah",
         certTitle: "Sertifikat Pencapaian",
         certHeading: "CERTIFICATE OF COMPLETION",
         certSub: (cat, age) => `Atas penyelesaian Kuis Pinyin — Kategori ${cat} (${age}, 20 Soal)`,
@@ -843,7 +962,7 @@
       },
       en: {
         title: "Pinyin Vocabulary, Story & Poem Quiz",
-        sub: "learning while playing · age-adaptive",
+        sub: "learning while playing · age-adaptive · zh-CN audio",
         history: "History",
         certTab: "Certificate",
         clear: "Clear Storage",
@@ -890,6 +1009,13 @@
         kAcc: "Accuracy",
         kTimer: "Total Time Left",
         qOf: (i, n) => `Question ${i} of ${n}`,
+        listenBtn: "Listen (zh-CN)",
+        stopListenBtn: "Stop Audio",
+        ttsUnavailable: "Browser does not support zh-CN audio (Web Speech API).",
+        retryWrongBtn: "Retry Wrong Questions Only",
+        exitRetryBtn: "Exit Wrong-Only Mode",
+        noWrongToast: "No wrong questions in this category.",
+        retryModeBadge: "Wrong-Only Mode",
         prompt: {
           vocab: "What is the meaning of this Pinyin vocabulary?",
           story: "What is the main meaning of this Pinyin story excerpt?",
@@ -918,6 +1044,14 @@
         autoTag: "Auto-saved",
         stoppedTag: "Stopped",
         ipLbl: "IP",
+        summaryTitle: "Printable / Text Summary per Participant",
+        copySummary: "Copy Text Summary",
+        printSummary: "Print Summary",
+        summaryCopied: "Text summary copied.",
+        streakLbl: "Daily Streak (Local)",
+        weeklyLbl: "Weekly Target",
+        avgTimeLbl: "Avg Time / Question",
+        weakestLbl: "3 Weakest Topics",
         certTitle: "Certificate Preview",
         certHeading: "CERTIFICATE OF COMPLETION",
         certSub: (cat, age) => `For completing the Pinyin Quiz — ${cat} Category (${age}, 20 Questions)`,
@@ -944,72 +1078,72 @@
     };
 
     const VOCAB_QUESTIONS = [
-      { pinyin: "nǐ hǎo", hanzi: "你好", options: ["Halo / Hello", "Terima kasih", "Sampai jumpa", "Maaf", "Selamat malam"], answer: 0, exp: { id: "Salam umum yang berarti halo.", en: "Standard greeting meaning hello." } },
-      { pinyin: "xiè xie", hanzi: "谢谢", options: ["Permisi", "Terima kasih", "Sama-sama", "Tolong", "Halo"], answer: 1, exp: { id: "Ungkapan rasa syukur/terima kasih.", en: "Expression of gratitude (thank you)." } },
-      { pinyin: "zài jiàn", hanzi: "再见", options: ["Selamat pagi", "Sampai jumpa", "Selamat datang", "Hati-hati", "Besok"], answer: 1, exp: { id: "Secara harfiah 'bertemu lagi', artinya sampai jumpa.", en: "Literally 'see again', meaning goodbye." } },
-      { pinyin: "shuǐ", hanzi: "水", options: ["Api", "Udara", "Air", "Tanah", "Batu"], answer: 2, exp: { id: "Kata benda dasar untuk air.", en: "Basic noun for water." } },
-      { pinyin: "chá", hanzi: "茶", options: ["Kopi", "Susu", "Jus", "Teh", "Sup"], answer: 3, exp: { id: "Minuman teh.", en: "Tea." } },
-      { pinyin: "shū", hanzi: "书", options: ["Meja", "Kursi", "Buku", "Pena", "Kertas"], answer: 2, exp: { id: "Buku atau bahan bacaan.", en: "Book." } },
-      { pinyin: "péng you", hanzi: "朋友", options: ["Keluarga", "Tetangga", "Rekan kerja", "Teman", "Tamu"], answer: 3, exp: { id: "Teman atau sahabat.", en: "Friend." } },
-      { pinyin: "lǎo shī", hanzi: "老师", options: ["Dokter", "Guru", "Siswa", "Sopir", "Hakim"], answer: 1, exp: { id: "Guru atau pengajar.", en: "Teacher." } },
-      { pinyin: "xué sheng", hanzi: "学生", options: ["Kepala sekolah", "Pustakawan", "Pelajar / Siswa", "Penulis", "Peneliti"], answer: 2, exp: { id: "Siswa atau mahasiswa.", en: "Student." } },
-      { pinyin: "Zhōng guó", hanzi: "中国", options: ["Jepang", "Korea", "Tiongkok / China", "Thailand", "Vietnam"], answer: 2, exp: { id: "Nama negara Tiongkok (China).", en: "China." } },
-      { pinyin: "xué xí", hanzi: "学习", options: ["Mengajar", "Belajar", "Menulis", "Membaca", "Menghafal"], answer: 1, exp: { id: "Kata kerja untuk belajar.", en: "Verb meaning to study or learn." } },
-      { pinyin: "chī fàn", hanzi: "吃饭", options: ["Minum kopi", "Tidur siang", "Makan (nasi)", "Memasak", "Berbelanja"], answer: 2, exp: { id: "Makan atau menyantap makanan utama.", en: "To eat a meal." } },
-      { pinyin: "hē", hanzi: "喝", options: ["Mengunyah", "Minum", "Mencicipi", "Menuang", "Menyimpan"], answer: 1, exp: { id: "Kata kerja untuk minum.", en: "Verb meaning to drink." } },
-      { pinyin: "mǎi", hanzi: "买", options: ["Menjual", "Membeli", "Meminjam", "Menukar", "Membayar"], answer: 1, exp: { id: "Membeli (lawan kata mài = menjual).", en: "To buy (contrasts with mài = to sell)." } },
-      { pinyin: "qián", hanzi: "钱", options: ["Waktu", "Harga", "Uang", "Diskon", "Struk"], answer: 2, exp: { id: "Uang atau mata uang.", en: "Money." } },
-      { pinyin: "jīn tiān", hanzi: "今天", options: ["Kemarin", "Besok", "Hari ini", "Minggu lalu", "Malam ini"], answer: 2, exp: { id: "Keterangan waktu untuk hari ini.", en: "Today." } },
-      { pinyin: "míng tiān", hanzi: "明天", options: ["Hari ini", "Besok", "Lusa", "Kemarin", "Tahun depan"], answer: 1, exp: { id: "Keterangan waktu untuk besok.", en: "Tomorrow." } },
-      { pinyin: "huǒ chē", hanzi: "火车", options: ["Kapal laut", "Bus kota", "Kereta api", "Sepeda", "Taksi"], answer: 2, exp: { id: "Kereta api (huǒ = api, chē = kendaraan).", en: "Train." } },
-      { pinyin: "fēi jī", hanzi: "飞机", options: ["Helikopter", "Pesawat terbang", "Roket", "Balon udara", "Drone"], answer: 1, exp: { id: "Pesawat terbang.", en: "Airplane." } },
-      { pinyin: "xǐ huan", hanzi: "喜欢", options: ["Membenci", "Takut", "Suka", "Bosan", "Ragu"], answer: 2, exp: { id: "Menyukai sesuatu atau seseorang.", en: "To like." } }
+      { topic: "Salam & Sopan Santun", pinyin: "nǐ hǎo", hanzi: "你好", options: ["Halo / Hello", "Terima kasih", "Sampai jumpa", "Maaf", "Selamat malam"], answer: 0, exp: { id: "Salam umum yang berarti halo.", en: "Standard greeting meaning hello." }, pedagogy: { kids: "Sapaan ramah saat bertemu teman baru.", teen: "Salam netral untuk semua situasi.", adult: "Salam standar lintas register." } },
+      { topic: "Salam & Sopan Santun", pinyin: "xiè xie", hanzi: "谢谢", options: ["Permisi", "Terima kasih", "Sama-sama", "Tolong", "Halo"], answer: 1, exp: { id: "Ungkapan rasa syukur/terima kasih.", en: "Expression of gratitude (thank you)." }, pedagogy: { kids: "Kata ajaib saat diberi hadiah.", teen: "Bisa diperkuat dengan fēicháng xièxie.", adult: "Ungkapan apresiasi dasar." } },
+      { topic: "Salam & Sopan Santun", pinyin: "zài jiàn", hanzi: "再见", options: ["Selamat pagi", "Sampai jumpa", "Selamat datang", "Hati-hati", "Besok"], answer: 1, exp: { id: "Secara harfiah 'bertemu lagi', artinya sampai jumpa.", en: "Literally 'see again', meaning goodbye." }, pedagogy: { kids: "Dadah! Sampai ketemu lagi.", teen: "Penutup percakapan sehari-hari.", adult: "Frasa perpisahan literal 'bertemu lagi'." } },
+      { topic: "Alam & Benda", pinyin: "shuǐ", hanzi: "水", options: ["Api", "Udara", "Air", "Tanah", "Batu"], answer: 2, exp: { id: "Kata benda dasar untuk air.", en: "Basic noun for water." }, pedagogy: { kids: "Bayangkan tetesan air jernih.", teen: "Radikal dasar banyak kosakata cair.", adult: "Morfer inti (radikal air)." } },
+      { topic: "Kuliner & Minuman", pinyin: "chá", hanzi: "茶", options: ["Kopi", "Susu", "Jus", "Teh", "Sup"], answer: 3, exp: { id: "Minuman teh.", en: "Tea." }, pedagogy: { kids: "Minuman hangat di cangkir.", teen: "Sering dipasangkan dengan rè (panas).", adult: "Komponen budaya minum teh." } },
+      { topic: "Sekolah & Belajar", pinyin: "shū", hanzi: "书", options: ["Meja", "Kursi", "Buku", "Pena", "Kertas"], answer: 2, exp: { id: "Buku atau bahan bacaan.", en: "Book." }, pedagogy: { kids: "Teman baca cerita sebelum tidur.", teen: "Muncul di kànshū (membaca).", adult: "Nomina inti bidang literasi." } },
+      { topic: "Relasi Sosial", pinyin: "péng you", hanzi: "朋友", options: ["Keluarga", "Tetangga", "Rekan kerja", "Teman", "Tamu"], answer: 3, exp: { id: "Teman atau sahabat.", en: "Friend." }, pedagogy: { kids: "Teman main di sekolah.", teen: "Kata majemuk dua suku kata.", adult: "Relasi pertemanan setara." } },
+      { topic: "Peran & Profesi", pinyin: "lǎo shī", hanzi: "老师", options: ["Dokter", "Guru", "Siswa", "Sopir", "Hakim"], answer: 1, exp: { id: "Guru atau pengajar.", en: "Teacher." }, pedagogy: { kids: "Orang yang mengajar di kelas.", teen: "Sapaan hormat kepada pengajar.", adult: "Gelaran kehormatan pendidik." } },
+      { topic: "Peran & Profesi", pinyin: "xué sheng", hanzi: "学生", options: ["Kepala sekolah", "Pustakawan", "Pelajar / Siswa", "Penulis", "Peneliti"], answer: 2, exp: { id: "Siswa atau mahasiswa.", en: "Student." }, pedagogy: { kids: "Anak sekolah yang rajin belajar.", teen: "Gabungan xué (belajar) + shēng.", adult: "Peserta didik lintas jenjang." } },
+      { topic: "Geografi & Negara", pinyin: "Zhōng guó", hanzi: "中国", options: ["Jepang", "Korea", "Tiongkok / China", "Thailand", "Vietnam"], answer: 2, exp: { id: "Nama negara Tiongkok (China).", en: "China." }, pedagogy: { kids: "Kapital Z menandakan nama negara.", teen: "Harfiah 'Negeri Tengah'.", adult: "Etimologi historis 'Kerajaan Tengah'." } },
+      { topic: "Aktivitas Belajar", pinyin: "xué xí", hanzi: "学习", options: ["Mengajar", "Belajar", "Menulis", "Membaca", "Menghafal"], answer: 1, exp: { id: "Kata kerja untuk belajar.", en: "Verb meaning to study or learn." }, pedagogy: { kids: "Latihan membaca & menulis.", teen: "Verba utama aktivitas akademik.", adult: "Proses akuisisi pengetahuan." } },
+      { topic: "Kuliner & Minuman", pinyin: "chī fàn", hanzi: "吃饭", options: ["Minum kopi", "Tidur siang", "Makan (nasi)", "Memasak", "Berbelanja"], answer: 2, exp: { id: "Makan atau menyantap makanan utama.", en: "To eat a meal." }, pedagogy: { kids: "Waktunya makan siang!", teen: "Frasa VO (verba-objek).", adult: "Ungkapan makan utama sehari-hari." } },
+      { topic: "Kuliner & Minuman", pinyin: "hē", hanzi: "喝", options: ["Mengunyah", "Minum", "Mencicipi", "Menuang", "Menyimpan"], answer: 1, exp: { id: "Kata kerja untuk minum.", en: "Verb meaning to drink." }, pedagogy: { kids: "Minum air putih setelah olahraga.", teen: "Bedakan dengan chī (makan).", adult: "Verba konsumsi cairan." } },
+      { topic: "Transaksi & Ekonomi", pinyin: "mǎi", hanzi: "买", options: ["Menjual", "Membeli", "Meminjam", "Menukar", "Membayar"], answer: 1, exp: { id: "Membeli (lawan kata mài = menjual).", en: "To buy (contrasts with mài = to sell)." }, pedagogy: { kids: "Nada 3 (turun-naik) untuk membeli.", teen: "Kontras tonal dengan mài (nada 4).", adult: "Pasangan minimal bernuansa nada." } },
+      { topic: "Transaksi & Ekonomi", pinyin: "qián", hanzi: "钱", options: ["Waktu", "Harga", "Uang", "Diskon", "Struk"], answer: 2, exp: { id: "Uang atau mata uang.", en: "Money." }, pedagogy: { kids: "Dipakai di celengan atau kasir.", teen: "Nomina transaksi dasar.", adult: "Satuan nilai tukar." } },
+      { topic: "Waktu & Kalender", pinyin: "jīn tiān", hanzi: "今天", options: ["Kemarin", "Besok", "Hari ini", "Minggu lalu", "Malam ini"], answer: 2, exp: { id: "Keterangan waktu untuk hari ini.", en: "Today." }, pedagogy: { kids: "Hari yang sedang kita jalani.", teen: "Penanda waktu kini.", adult: "Deiksis temporal masa kini." } },
+      { topic: "Waktu & Kalender", pinyin: "míng tiān", hanzi: "明天", options: ["Hari ini", "Besok", "Lusa", "Kemarin", "Tahun depan"], answer: 1, exp: { id: "Keterangan waktu untuk besok.", en: "Tomorrow." }, pedagogy: { kids: "Hari setelah hari ini.", teen: "Penanda waktu mendatang.", adult: "Deiksis temporal esok hari." } },
+      { topic: "Transportasi", pinyin: "huǒ chē", hanzi: "火车", options: ["Kapal laut", "Bus kota", "Kereta api", "Sepeda", "Taksi"], answer: 2, exp: { id: "Kereta api (huǒ = api, chē = kendaraan).", en: "Train." }, pedagogy: { kids: "Kendaraan panjang di atas rel.", teen: "Harfiah 'kendaraan api'.", adult: "Istilah historis perkeretaapian." } },
+      { topic: "Transportasi", pinyin: "fēi jī", hanzi: "飞机", options: ["Helikopter", "Pesawat terbang", "Roket", "Balon udara", "Drone"], answer: 1, exp: { id: "Pesawat terbang.", en: "Airplane." }, pedagogy: { kids: "Terbang tinggi di awan.", teen: "fēi (terbang) + jī (mesin).", adult: "Nomina aviasi komersial." } },
+      { topic: "Emosi & Sikap", pinyin: "xǐ huan", hanzi: "喜欢", options: ["Membenci", "Takut", "Suka", "Bosan", "Ragu"], answer: 2, exp: { id: "Menyukai sesuatu atau seseorang.", en: "To like." }, pedagogy: { kids: "Perasaan senang pada hobi.", teen: "Verba preferensi umum.", adult: "Ekspresi afinitas positif." } }
     ];
 
     const STORY_QUESTIONS = [
-      { pinyin: "Tā zǎoshang qǐchuáng hòu hē le yī bēi rè chá.", hanzi: "他早上起床后喝了一杯热茶。", options: ["Ia minum secangkir teh hangat setelah bangun pagi.", "Ia tidur lagi setelah makan siang.", "Ia membeli payung di stasiun.", "Ia lupa membawa buku catatan.", "Ia menelpon dokter di malam hari."], answer: 0, exp: { id: "Kalimat cerita aktivitas pagi hari.", en: "Morning routine story sentence." } },
-      { pinyin: "Xiǎo Míng dài zhe sǎn zǒu chū mén.", hanzi: "小明带着伞走出门。", options: ["Xiao Ming tertidur di kelas.", "Xiao Ming keluar rumah membawa payung.", "Xiao Ming mencuci sepeda.", "Xiao Ming menulis surat cinta.", "Xiao Ming menutup jendela toko."], answer: 1, exp: { id: "Menunjukkan persiapan saat cuaca hujan.", en: "Shows preparing for rain." } },
-      { pinyin: "Wǒmen zài túshūguǎn kàn shū dào wǎnshang.", hanzi: "我们在图书馆看书到晚上。", options: ["Kami bermain bola di taman.", "Kami membaca buku di perpustakaan hingga malam.", "Kami memasak sup di dapur.", "Kami naik kapal ke pulau.", "Kami menonton film di bioskop."], answer: 1, exp: { id: "Cerita belajar bersama di perpustakaan.", en: "Studying together at the library." } },
-      { pinyin: "Māma zuò le hǎo chī de wǎncān děng bàba huíjiā.", hanzi: "妈妈做了好吃的晚餐等爸爸回家。", options: ["Ibu menyiapkan makan malam enak menunggu ayah pulang.", "Ibu pergi ke bandara pagi-pagi.", "Ibu menjual sepeda lamanya.", "Ibu lupa mematikan lampu.", "Ibu berlibur ke pegunungan."], answer: 0, exp: { id: "Suasana hangat keluarga di rumah.", en: "Warm family dinner scene." } },
-      { pinyin: "Nà zhī xiǎo māo zài yángtái shàng shuìjiào.", hanzi: "那只小猫在阳台上睡觉。", options: ["Kucing kecil itu tidur di balkon.", "Anjing itu menggonggong di jalan.", "Burung itu terbang ke atap.", "Ikan itu berenang di ember.", "Kucing itu mengejar mobil."], answer: 0, exp: { id: "Cuplikan cerita hewan peliharaan.", en: "Pet story excerpt." } },
-      { pinyin: "Lǎoshī gěi le tā yí gè wēixiào hé gǔlì.", hanzi: "老师给了他一个微笑和鼓励。", options: ["Guru memarahinya karena terlambat.", "Guru memberinya senyuman dan dorongan semangat.", "Guru menghapus papan tulis.", "Guru membatalkan ujian.", "Guru menutup pintu kelas."], answer: 1, exp: { id: "Momen penyemangat di sekolah.", en: "Encouraging school moment." } },
-      { pinyin: "Tāmen zài huǒchēzhàn xiàng hùxiāng dàobié.", hanzi: "他们在火车站向互相道别。", options: ["Mereka saling berpamitan di stasiun kereta.", "Mereka bertengkar di pasar.", "Mereka sarapan di pesawat.", "Mereka membeli tiket konser.", "Mereka menanam bunga di kebun."], answer: 0, exp: { id: "Adegan perpisahan perjalanan.", en: "Travel farewell scene." } },
-      { pinyin: "Yīnwei xià yǔ, bǐsài tuīchí le yì tiān.", hanzi: "因为下雨，比赛推迟了一天。", options: ["Karena hujan, pertandingan ditunda satu hari.", "Karena panas, toko tutup lebih awal.", "Karena macet, kereta berhenti.", "Karena salju, sekolah libur.", "Karena angin, lampu padam."], answer: 0, exp: { id: "Sebab-akibat dalam cerita.", en: "Cause and effect in a story." } },
-      { pinyin: "Wǒ zài lùbiān jiǎn dào le yī bǎ yàoshi.", hanzi: "我在路边捡到了一把钥匙。", options: ["Aku kehilangan dompet di bus.", "Aku menemukan kunci di pinggir jalan.", "Aku meminjam kamus teman.", "Aku membeli topi baru.", "Aku mengantar surat ke pos."], answer: 1, exp: { id: "Awal konflik kecil dalam cerita.", en: "Small plot hook." } },
-      { pinyin: "Tā bǎ shīwù jiāo gěi le jǐngchá jú.", hanzi: "他把失物交给了警察局。", options: ["Ia menyerahkan barang temuan ke kantor polisi.", "Ia menyembunyikan tas di lemari.", "Ia membuang tiket lama.", "Ia menukar sepatu di toko.", "Ia mengunci kamar tamu."], answer: 0, exp: { id: "Tindakan jujur tokoh cerita.", en: "Honest action by the character." } },
-      { pinyin: "Xiǎo Lì dì yī cì zuò fēijī hěn jǐnzhāng.", hanzi: "小丽第一次坐飞机很紧张。", options: ["Xiao Li sangat gugup pertama kali naik pesawat.", "Xiao Li tertidur pulas di kereta.", "Xiao Li kehujanan di taman.", "Xiao Li lupa membawa paspor.", "Xiao Li menang lomba lari."], answer: 0, exp: { id: "Perasaan tokoh saat perjalanan udara.", en: "Character emotion on a flight." } },
-      { pinyin: "Wǒmen zài shāntǐng lǐ kàn dào le rìchū.", hanzi: "我们在山亭里看到了日出。", options: ["Kami melihat matahari terbit di paviliun gunung.", "Kami menyelam di laut dalam.", "Kami berbelanja di mal.", "Kami menari di aula.", "Kami mengantre di bank."], answer: 0, exp: { id: "Momen puncak perjalanan wisata.", en: "Scenic trip highlight." } },
-      { pinyin: "Tā yòng yí nián shíjiān xué huì le Hànyǔ.", hanzi: "他用一年时间学会了汉语。", options: ["Ia belajar bahasa Mandarin selama satu tahun.", "Ia pindah kota setiap bulan.", "Ia berhenti bekerja di pabrik.", "Ia menulis tiga novel.", "Ia membeli dua rumah."], answer: 0, exp: { id: "Kisah ketekunan belajar.", en: "Story of study persistence." } },
-      { pinyin: "Gēge bāng mèimei xiū hǎo le zìxíngchē.", hanzi: "哥哥帮妹妹修好了自行车。", options: ["Kakak laki-laki membantu adik memperbaiki sepeda.", "Adik meminjamkan payung ke tetangga.", "Kakak memasak mie goreng.", "Ayah mencuci mobil.", "Nenek merajut syal."], answer: 0, exp: { id: "Kerja sama kakak beradik.", en: "Sibling cooperation." } },
-      { pinyin: "Yè wǎn, jiēshang liàng qǐ le nuǎnhuo de dēng.", hanzi: "夜晚，街上亮起了暖和的灯。", options: ["Malam hari, lampu hangat menyala di jalan.", "Pagi hari, embun turun di sawah.", "Siang hari, awan menutup matahari.", "Sore hari, angin kencang bertiup.", "Subuh hari, burung berkicau."], answer: 0, exp: { id: "Suasana kota di malam hari.", en: "Evening street atmosphere." } },
-      { pinyin: "Tā zài rìjìběn shàng xiě xià le xīn yuàn.", hanzi: "她在日记本上写下了新愿。", options: ["Ia menulis harapan baru di buku harian.", "Ia merobek halaman buku.", "Ia meminjam pensil warna.", "Ia mengunci kotak musik.", "Ia membaca koran pagi."], answer: 0, exp: { id: "Catatan harapan tokoh.", en: "Character's wish entry." } },
-      { pinyin: "Cūnminmen yìqǐ dǎsǎo le gōnggòng huāyuán.", hanzi: "村民们一起打扫了公共花园。", options: ["Warga desa bergotong royong membersihkan taman.", "Turis berkemah di tepi danau.", "Pedagang menutup lapak lebih awal.", "Anak-anak bermain layangan.", "Petani memanen jagung."], answer: 0, exp: { id: "Gotong royong dalam cerita.", en: "Community cleanup story." } },
-      { pinyin: "Dāng tā dǎkāi xìn, yǎnjing liàng le qǐlái.", hanzi: "当他打开信，眼睛亮了起来。", options: ["Saat membuka surat, matanya berbinar.", "Saat menutup pintu, ia menghela napas.", "Saat turun hujan, ia berlari.", "Saat makan siang, ia tertawa.", "Saat pulang kerja, ia lelah."], answer: 0, exp: { id: "Reaksi gembira saat menerima kabar.", en: "Joyful reaction to news." } },
-      { pinyin: "Lǎo rén zài shùxià gěi háizimen jiǎng gùshi.", hanzi: "老人在树下给孩子们讲故事。", options: ["Orang tua bercerita kepada anak-anak di bawah pohon.", "Dokter memeriksa pasien di ruang tamu.", "Sopir membersihkan kaca depan.", "Penjaga toko menghitung uang.", "Pelukis mencampur cat."], answer: 0, exp: { id: "Tradisi bertutur cerita.", en: "Storytelling tradition." } },
-      { pinyin: "Zài chūntiān, yuánzi lǐ de huā dōu kāi le.", hanzi: "在春天，院子里的花都开了。", options: ["Di musim semi, bunga di halaman bermekaran.", "Di musim dingin, daun berguguran.", "Di musim gugur, sungai membeku.", "Di musim panas, badai datang.", "Sepanjang tahun, langit gelap."], answer: 0, exp: { id: "Penutup cerita bernuansa harapan.", en: "Hopeful story ending." } }
+      { topic: "Rutinitas Pagi", pinyin: "Tā zǎoshang qǐchuáng hòu hē le yī bēi rè chá.", hanzi: "他早上起床后喝了一杯热茶。", options: ["Ia minum secangkir teh hangat setelah bangun pagi.", "Ia tidur lagi setelah makan siang.", "Ia membeli payung di stasiun.", "Ia lupa membawa buku catatan.", "Ia menelpon dokter di malam hari."], answer: 0, exp: { id: "Kalimat cerita aktivitas pagi hari.", en: "Morning routine story sentence." }, pedagogy: { kids: "Urutan: bangun tidur lalu minum teh.", teen: "Penanda urutan hòu (setelah).", adult: "Struktur sekuensial rutinitas." } },
+      { topic: "Cuaca & Persiapan", pinyin: "Xiǎo Míng dài zhe sǎn zǒu chū mén.", hanzi: "小明带着伞走出门。", options: ["Xiao Ming tertidur di kelas.", "Xiao Ming keluar rumah membawa payung.", "Xiao Ming mencuci sepeda.", "Xiao Ming menulis surat cinta.", "Xiao Ming menutup jendela toko."], answer: 1, exp: { id: "Menunjukkan persiapan saat cuaca hujan.", en: "Shows preparing for rain." }, pedagogy: { kids: "Siap-siap bawa payung.", teen: "Partikel zhe menunjukkan keadaan.", adult: "Aspek duratif penyertaan objek." } },
+      { topic: "Aktivitas Belajar", pinyin: "Wǒmen zài túshūguǎn kàn shū dào wǎnshang.", hanzi: "我们在图书馆看书到晚上。", options: ["Kami bermain bola di taman.", "Kami membaca buku di perpustakaan hingga malam.", "Kami memasak sup di dapur.", "Kami naik kapal ke pulau.", "Kami menonton film di bioskop."], answer: 1, exp: { id: "Cerita belajar bersama di perpustakaan.", en: "Studying together at the library." }, pedagogy: { kids: "Membaca buku di perpustakaan.", teen: "Keterangan durasi dào wǎnshang.", adult: "Keterangan lokasi & batas waktu." } },
+      { topic: "Keluarga & Rumah", pinyin: "Māma zuò le hǎo chī de wǎncān děng bàba huíjiā.", hanzi: "妈妈做了好吃的晚餐等爸爸回家。", options: ["Ibu menyiapkan makan malam enak menunggu ayah pulang.", "Ibu pergi ke bandara pagi-pagi.", "Ibu menjual sepeda lamanya.", "Ibu lupa mematikan lampu.", "Ibu berlibur ke pegunungan."], answer: 0, exp: { id: "Suasana hangat keluarga di rumah.", en: "Warm family dinner scene." }, pedagogy: { kids: "Ibu masak untuk ayah.", teen: "Gabungan aksi & tujuan (děng).", adult: "Narasi domestik berfokus relasi." } },
+      { topic: "Hewan & Lingkungan", pinyin: "Nà zhī xiǎo māo zài yángtái shàng shuìjiào.", hanzi: "那只小猫在阳台上睡觉。", options: ["Kucing kecil itu tidur di balkon.", "Anjing itu menggonggong di jalan.", "Burung itu terbang ke atap.", "Ikan itu berenang di ember.", "Kucing itu mengejar mobil."], answer: 0, exp: { id: "Cuplikan cerita hewan peliharaan.", en: "Pet story excerpt." }, pedagogy: { kids: "Kucing tidur di balkon.", teen: "Pengukur zhī untuk hewan.", adult: "Kalimat deklaratif spasial." } },
+      { topic: "Sekolah & Belajar", pinyin: "Lǎoshī gěi le tā yí gè wēixiào hé gǔlì.", hanzi: "老师给了他一个微笑和鼓励。", options: ["Guru memarahinya karena terlambat.", "Guru memberinya senyuman dan dorongan semangat.", "Guru menghapus papan tulis.", "Guru membatalkan ujian.", "Guru menutup pintu kelas."], answer: 1, exp: { id: "Momen penyemangat di sekolah.", en: "Encouraging school moment." }, pedagogy: { kids: "Senyum & semangat dari guru.", teen: "Objek ganda (wēixiào hé gǔlì).", adult: "Dukungan afektif dalam kelas." } },
+      { topic: "Perjalanan", pinyin: "Tāmen zài huǒchēzhàn xiàng hùxiāng dàobié.", hanzi: "他们在火车站向互相道别。", options: ["Mereka saling berpamitan di stasiun kereta.", "Mereka bertengkar di pasar.", "Mereka sarapan di pesawat.", "Mereka membeli tiket konser.", "Mereka menanam bunga di kebun."], answer: 0, exp: { id: "Adegan perpisahan perjalanan.", en: "Travel farewell scene." }, pedagogy: { kids: "Saling dadah di stasiun.", teen: "Lokasi + aksi resiprokal.", adult: "Konteks perpisahan transit." } },
+      { topic: "Sebab & Akibat", pinyin: "Yīnwei xià yǔ, bǐsài tuīchí le yì tiān.", hanzi: "因为下雨，比赛推迟了一天。", options: ["Karena hujan, pertandingan ditunda satu hari.", "Karena panas, toko tutup lebih awal.", "Karena macet, kereta berhenti.", "Karena salju, sekolah libur.", "Karena angin, lampu padam."], answer: 0, exp: { id: "Sebab-akibat dalam cerita.", en: "Cause and effect in a story." }, pedagogy: { kids: "Hujan membuat lomba mundur.", teen: "Pola kausal yīnwèi.", adult: "Konjungsi sebab-akibat eksplisit." } },
+      { topic: "Alur Cerita", pinyin: "Wǒ zài lùbiān jiǎn dào le yī bǎ yàoshi.", hanzi: "我在路边捡到了一把钥匙。", options: ["Aku kehilangan dompet di bus.", "Aku menemukan kunci di pinggir jalan.", "Aku meminjam kamus teman.", "Aku membeli topi baru.", "Aku mengantar surat ke pos."], answer: 1, exp: { id: "Awal konflik kecil dalam cerita.", en: "Small plot hook." }, pedagogy: { kids: "Menemukan kunci di pinggir jalan.", teen: "Komplemen hasil dào.", adult: "Peristiwa pemicu narasi." } },
+      { topic: "Karakter & Moral", pinyin: "Tā bǎ shīwù jiāo gěi le jǐngchá jú.", hanzi: "他把失物交给了警察局。", options: ["Ia menyerahkan barang temuan ke kantor polisi.", "Ia menyembunyikan tas di lemari.", "Ia membuang tiket lama.", "Ia menukar sepatu di toko.", "Ia mengunci kamar tamu."], answer: 0, exp: { id: "Tindakan jujur tokoh cerita.", en: "Honest action by the character." }, pedagogy: { kids: "Jujur mengembalikan barang.", teen: "Konstruksi bǎ (pemindahan objek).", adult: "Tindakan etis berstruktur bǎ." } },
+      { topic: "Emosi & Sikap", pinyin: "Xiǎo Lì dì yī cì zuò fēijī hěn jǐnzhāng.", hanzi: "小丽第一次坐飞机很紧张。", options: ["Xiao Li sangat gugup pertama kali naik pesawat.", "Xiao Li tertidur pulas di kereta.", "Xiao Li kehujanan di taman.", "Xiao Li lupa membawa paspor.", "Xiao Li menang lomba lari."], answer: 0, exp: { id: "Perasaan tokoh saat perjalanan udara.", en: "Character emotion on a flight." }, pedagogy: { kids: "Deg-degan naik pesawat pertama.", teen: "Ordinal dì yī cì.", adult: "Pengalaman afektif perdana." } },
+      { topic: "Alam & Lingkungan", pinyin: "Wǒmen zài shāntǐng lǐ kàn dào le rìchū.", hanzi: "我们在山亭里看到了日出。", options: ["Kami melihat matahari terbit di paviliun gunung.", "Kami menyelam di laut dalam.", "Kami berbelanja di mal.", "Kami menari di aula.", "Kami mengantre di bank."], answer: 0, exp: { id: "Momen puncak perjalanan wisata.", en: "Scenic trip highlight." }, pedagogy: { kids: "Melihat matahari terbit.", teen: "Lokasi + hasil pengamatan.", adult: "Citra lanskap kontemplatif." } },
+      { topic: "Ketekunan", pinyin: "Tā yòng yí nián shíjiān xué huì le Hànyǔ.", hanzi: "他用一年时间学会了汉语。", options: ["Ia belajar bahasa Mandarin selama satu tahun.", "Ia pindah kota setiap bulan.", "Ia berhenti bekerja di pabrik.", "Ia menulis tiga novel.", "Ia membeli dua rumah."], answer: 0, exp: { id: "Kisah ketekunan belajar.", en: "Story of study persistence." }, pedagogy: { kids: "Satu tahun bisa bahasa Mandarin.", teen: "xué huì = menguasai.", adult: "Pencapaian kompetensi terukur." } },
+      { topic: "Keluarga & Rumah", pinyin: "Gēge bāng mèimei xiū hǎo le zìxíngchē.", hanzi: "哥哥帮妹妹修好了自行车。", options: ["Kakak laki-laki membantu adik memperbaiki sepeda.", "Adik meminjamkan payung ke tetangga.", "Kakak memasak mie goreng.", "Ayah mencuci mobil.", "Nenek merajut syal."], answer: 0, exp: { id: "Kerja sama kakak beradik.", en: "Sibling cooperation." }, pedagogy: { kids: "Kakak membantu adik.", teen: "Komplemen hasil hǎo (selesai/baik).", adult: "Kolaborasi antar-generasi." } },
+      { topic: "Suasana Kota", pinyin: "Yè wǎn, jiēshang liàng qǐ le nuǎnhuo de dēng.", hanzi: "夜晚，街上亮起了暖和的灯。", options: ["Malam hari, lampu hangat menyala di jalan.", "Pagi hari, embun turun di sawah.", "Siang hari, awan menutup matahari.", "Sore hari, angin kencang bertiup.", "Subuh hari, burung berkicau."], answer: 0, exp: { id: "Suasana kota di malam hari.", en: "Evening street atmosphere." }, pedagogy: { kids: "Lampu jalan menyala hangat.", teen: "Arah qǐ (mulai menyala).", adult: "Atmosfer visual nokturnal." } },
+      { topic: "Refleksi Diri", pinyin: "Tā zài rìjìběn shàng xiě xià le xīn yuàn.", hanzi: "她在日记本上写下了新愿。", options: ["Ia menulis harapan baru di buku harian.", "Ia merobek halaman buku.", "Ia meminjam pensil warna.", "Ia mengunci kotak musik.", "Ia membaca koran pagi."], answer: 0, exp: { id: "Catatan harapan tokoh.", en: "Character's wish entry." }, pedagogy: { kids: "Menulis harapan di buku harian.", teen: "Arah xià (mencatat).", adult: "Dokumentasi intensionalitas." } },
+      { topic: "Komunitas", pinyin: "Cūnminmen yìqǐ dǎsǎo le gōnggòng huāyuán.", hanzi: "村民们一起打扫了公共花园。", options: ["Warga desa bergotong royong membersihkan taman.", "Turis berkemah di tepi danau.", "Pedagang menutup lapak lebih awal.", "Anak-anak bermain layangan.", "Petani memanen jagung."], answer: 0, exp: { id: "Gotong royong dalam cerita.", en: "Community cleanup story." }, pedagogy: { kids: "Warga membersihkan taman.", teen: "Kolektif -men + yìqǐ.", adult: "Kohesi sosial berbasis aksi." } },
+      { topic: "Emosi & Sikap", pinyin: "Dāng tā dǎkāi xìn, yǎnjing liàng le qǐlái.", hanzi: "当他打开信，眼睛亮了起来。", options: ["Saat membuka surat, matanya berbinar.", "Saat menutup pintu, ia menghela napas.", "Saat turun hujan, ia berlari.", "Saat makan siang, ia tertawa.", "Saat pulang kerja, ia lelah."], answer: 0, exp: { id: "Reaksi gembira saat menerima kabar.", en: "Joyful reaction to news." }, pedagogy: { kids: "Mata berbinar senang.", teen: "Klausa dāng... (ketika).", adult: "Metfora ekspresif kegembiraan." } },
+      { topic: "Tradisi Lisan", pinyin: "Lǎo rén zài shùxià gěi háizimen jiǎng gùshi.", hanzi: "老人在树下给孩子们讲故事。", options: ["Orang tua bercerita kepada anak-anak di bawah pohon.", "Dokter memeriksa pasien di ruang tamu.", "Sopir membersihkan kaca depan.", "Penjaga toko menghitung uang.", "Pelukis mencampur cat."], answer: 0, exp: { id: "Tradisi bertutur cerita.", en: "Storytelling tradition." }, pedagogy: { kids: "Dongeng di bawah pohon.", teen: "Struktur gěi + penerima.", adult: "Transmisi budaya lisan." } },
+      { topic: "Musim & Alam", pinyin: "Zài chūntiān, yuánzi lǐ de huā dōu kāi le.", hanzi: "在春天，院子里的花都开了。", options: ["Di musim semi, bunga di halaman bermekaran.", "Di musim dingin, daun berguguran.", "Di musim gugur, sungai membeku.", "Di musim panas, badai datang.", "Sepanjang tahun, langit gelap."], answer: 0, exp: { id: "Penutup cerita bernuansa harapan.", en: "Hopeful story ending." }, pedagogy: { kids: "Bunga mekar di musim semi.", teen: "Penekanan dōu (semuanya).", adult: "Simbolisme pembaruan musiman." } }
     ];
 
     const POEM_QUESTIONS = [
-      { pinyin: "Chuáng qián míng yuè guāng, yí shì dì shàng shuāng.", hanzi: "床前明月光，疑是地上霜。", options: ["Cahaya bulan terang di depan ranjang, bagai embun beku.", "Matahari terbit di balik bukit batu.", "Angin malam menggugurkan bunga.", "Sungai mengalir tenang ke laut.", "Burung pulang saat senja."], answer: 0, exp: { id: "Bait terkenal Li Bai (Jing Ye Si).", en: "Famous line from Li Bai's Quiet Night Thought." } },
-      { pinyin: "Jǔ tóu wàng míng yuè, dī tóu sī gùxiāng.", hanzi: "举头望明月，低头思故乡。", options: ["Menengadah menatap bulan, menunduk merindukan kampung halaman.", "Berjalan jauh mengejar mimpi.", "Menyanyi di bawah hujan deras.", "Menulis surat di tepi danau.", "Menanti fajar di puncak menara."], answer: 0, exp: { id: "Rindu kampung halaman dalam puisi klasik.", en: "Homesickness in classical poetry." } },
-      { pinyin: "Chūn mián bù jué xiǎo, chùchù wén tí niǎo.", hanzi: "春眠不觉晓，处处闻啼鸟。", options: ["Tidur musim semi tak terasa fajar, terdengar kicau burung.", "Malam dingin tanpa bintang.", "Daun kering jatuh di atap.", "Ombak menghantam karang.", "Salju turun sepanjang hari."], answer: 0, exp: { id: "Awal puisi Chun Xiao (Meng Hao Ran).", en: "Opening of Meng Hao Ran's Spring Dawn." } },
-      { pinyin: "Yè lái fēng yǔ shēng, huā luò zhī duōshǎo.", hanzi: "夜来风雨声，花落知多少。", options: ["Malam terdengar angin dan hujan, entah berapa bunga gugur.", "Pagi cerah penuh tawa anak.", "Langit biru tanpa awan.", "Sungai membeku di musim dingin.", "Lampu kota menyala terang."], answer: 0, exp: { id: "Melankolia keindahan bunga yang gugur.", en: "Poetic reflection on fallen blossoms." } },
-      { pinyin: "Bái rì yī shān jìn, Huáng hé rù hǎi liú.", hanzi: "白日依山尽，黄河入海流。", options: ["Mentari tenggelam di balik gunung, Sungai Kuning mengalir ke laut.", "Awan putih melayang di angkasa.", "Angin bertiup di padang rumput.", "Bulan purnama di atas danau.", "Hujan membasahi hutan pinus."], answer: 0, exp: { id: "Panorama megah dalam puisi Wang Zhihuan.", en: "Grand scenery from Wang Zhihuan." } },
-      { pinyin: "Yù qióng qiān lǐ mù, gèng shàng yì céng lóu.", hanzi: "欲穷千里目，更上一层楼。", options: ["Ingin melihat sejauh seribu li, naiklah satu tingkat lagi.", "Ingin beristirahat, duduklah di tepi jalan.", "Ingin menulis syair, siapkan tinta.", "Ingin menyeberang, tunggu perahu.", "Ingin berteduh, cari pohon besar."], answer: 0, exp: { id: "Pesan filosofis tentang usaha dan perspektif.", en: "Philosophical call to rise higher." } },
-      { pinyin: "Hóng dòu shēng nán guó, chūn lái fā jǐ zhī.", hanzi: "红豆生南国，春来发几枝。", options: ["Biji saga tumbuh di selatan, bersemi saat musim semi.", "Teratai mekar di kolam batu.", "Bambu tumbuh di lereng curam.", "Pinus hijau di tengah salju.", "Mawar merah di balik pagar."], answer: 0, exp: { id: "Simbol cinta dan kerinduan (Wang Wei).", en: "Symbol of affection (Wang Wei)." } },
-      { pinyin: "Cǎi dé bǎi huā chéng mì hòu, wéi shuí xīn kǔ wéi shuí tián.", hanzi: "采得百花成蜜后，为谁辛苦为谁甜。", options: ["Setelah mengolah madu dari bunga, untuk siapa lelah dan manisnya.", "Mengejar kupu-kupu di padang.", "Menyiram taman setiap sore.", "Memetik buah di kebun.", "Menyimpan benih di lumbung."], answer: 0, exp: { id: "Refleksi pengorbanan dan hasil kerja.", en: "Reflection on labor and sweetness." } },
-      { pinyin: "Shān zhòng shuǐ fù yí lù wú, liǔ àn huā míng yòu yì cūn.", hanzi: "山重水复疑无路，柳暗花明又一村。", options: ["Tampak buntu di balik gunung & sungai, lalu muncul desa penuh bunga.", "Jalan lurus tanpa tikungan.", "Kabut tebal menutupi lembah.", "Malam gelap tanpa pelita.", "Angin kencang merobohkan pagar."], answer: 0, exp: { id: "Harapan baru di balik kesulitan (Lu You).", en: "Hope after a dead end (Lu You)." } },
-      { pinyin: "Qīng míng shí jié yǔ fēn fēn, lù shàng xíng rén yù duàn hún.", hanzi: "清明时节雨纷纷，路上行人欲断魂。", options: ["Saat Qingming gerimis turun, pejalan diliputi haru.", "Saat panen tiba, desa bersorak.", "Saat festival lentera, langit bersinar.", "Saat fajar menyingsing, embun menetes.", "Saat senja tiba, angin mereda."], answer: 0, exp: { id: "Nuansa sendu di hari Qingming (Du Mu).", en: "Melancholic Qingming mood (Du Mu)." } },
-      { pinyin: "Méi huā xiāng zì kǔ hán lái.", hanzi: "梅花香自苦寒来。", options: ["Harum bunga plum lahir dari dingin yang pahit.", "Bunga mawar mekar di musim panas.", "Pohon cemara tumbuh di pantai.", "Daun teratai layu di senja.", "Angin lembut membawa awan."], answer: 0, exp: { id: "Ketangguhan dalam ujian hidup.", en: "Resilience forged by hardship." } },
-      { pinyin: "Zài jiàn Kāngqiáo, bù qīngcǎo de dìfang.", hanzi: "再见康桥，不青草的地方。", options: ["Selamat tinggal Cam, di tempat rumput hijau.", "Selamat datang di kota pelabuhan.", "Menanti kereta di peron.", "Menyusuri jembatan kayu.", "Menyapa angin di lembah."], answer: 0, exp: { id: "Nuansa puisi modern Xu Zhimo.", en: "Modern poem imagery by Xu Zhimo." } },
-      { pinyin: "Fēng chuī cǎo dī jiàn niú yáng.", hanzi: "风吹草低见牛羊。", options: ["Angin meniup rumput hingga tampak sapi dan domba.", "Hujan deras menenggelamkan sawah.", "Kabut menutupi puncak gunung.", "Ombak menyapu pasir putih.", "Bintang jatuh di malam sepi."], answer: 0, exp: { id: "Hamparan padang rumput yang luas.", en: "Vast grassland imagery." } },
-      { pinyin: "Dōng fēng yè fàng huā qiān shù.", hanzi: "东风夜放花千树。", options: ["Angin timur malam menyalakan ribuan cahaya bunga/lentera.", "Salju turun memutihkan atap.", "Daun gugur diterpa badai.", "Sungai tenang di bawah kabut.", "Embun pagi di daun teh."], answer: 0, exp: { id: "Kemeriahan malam festival lentera.", en: "Festive lantern night imagery." } },
-      { pinyin: "Wèn qú nǎ dé qīng rú xǔ, wéi yǒu yuán tóu huó shuǐ lái.", hanzi: "问渠哪得清如许，为有源头活水来。", options: ["Mengapa kolam begitu jernih? Karena ada aliran air segar dari hulu.", "Mengapa langit begitu luas? Karena tanpa awan.", "Mengapa malam begitu sunyi? Karena semua tidur.", "Mengapa angin bertiup? Karena musim berganti.", "Mengapa bunga layu? Karena kemarau."], answer: 0, exp: { id: "Makna pembaruan ilmu yang berkelanjutan.", en: "Continuous renewal of knowledge." } },
-      { pinyin: "Míng yuè jǐ shí yǒu, bǎ tiān wèn qīng tiān.", hanzi: "明月几时有，把酒问青天。", options: ["Sejak kapan ada bulan terang, mengangkat cawan bertanya ke langit.", "Menyusun bintang di atas bukit.", "Menghitung perahu di teluk.", "Menyanyi di tepi api unggun.", "Menulis sajak di atas batu."], answer: 0, exp: { id: "Puisi Su Shi yang penuh perenungan.", en: "Contemplative line by Su Shi." } },
-      { pinyin: "Qīng shān yī dù yún chū xiù, míng yuè liǎng qiān lǐ xiāng suí.", hanzi: "青山一度云出岫，明月两千里相随。", options: ["Awan keluar dari gunung, bulan menemani ribuan li.", "Hujan turun di lembah sunyi.", "Angin membawa daun ke sungai.", "Fajar menyinari menara tua.", "Salju menyelimuti jalan setapak."], answer: 0, exp: { id: "Keindahan alam yang menemani perjalanan.", en: "Nature accompanying a journey." } },
-      { pinyin: "Lǜ yì nóng yīn wǔ yuè tiān.", hanzi: "绿意浓阴五岳天。", options: ["Rindang hijau menaungi langit di bulan kelima.", "Pasir emas berkilau di gurun.", "Langit senja berwarna jingga.", "Es mencair di puncak gunung.", "Angin laut berembus pelan."], answer: 0, exp: { id: "Kesegaran musim panas dalam puisi.", en: "Lush summer shade imagery." } },
-      { pinyin: "Rén yǒu bēi huān lí hé, yuè yǒu yīn qíng yuán quē.", hanzi: "人有悲欢离合，月有阴晴圆缺。", options: ["Manusia alami suka-duka & temu-pisah, bulan ada terang-gerhana.", "Musim berganti tanpa henti.", "Sungai mengalir ke arah yang sama.", "Bunga mekar lalu layu.", "Angin berembus dari timur."], answer: 0, exp: { id: "Filosofi menerima pasang surut kehidupan.", en: "Accepting life's cycles like the moon." } },
-      { pinyin: "Qiū fēng qīng fú luò yè guī.", hanzi: "秋风轻拂落叶归。", options: ["Angin gugur membelai daun jatuh kembali ke tanah.", "Embrio bunga tumbuh di balik salju.", "Mentari pagi membangunkan kota.", "Ombak berkejaran di pantai.", "Lentera terbang ke angkasa."], answer: 0, exp: { id: "Penutup syair musim gugur yang damai.", en: "Peaceful autumn closing line." } }
+      { topic: "Citra Bulan & Malam", pinyin: "Chuáng qián míng yuè guāng, yí shì dì shàng shuāng.", hanzi: "床前明月光，疑是地上霜。", options: ["Cahaya bulan terang di depan ranjang, bagai embun beku.", "Matahari terbit di balik bukit batu.", "Angin malam menggugurkan bunga.", "Sungai mengalir tenang ke laut.", "Burung pulang saat senja."], answer: 0, exp: { id: "Bait terkenal Li Bai (Jing Ye Si).", en: "Famous line from Li Bai's Quiet Night Thought." }, pedagogy: { kids: "Sinar bulan seperti embun.", teen: "Paralelisme dua baris (5 suku kata).", adult: "Metafora optik Li Bai (Jing Ye Si)." } },
+      { topic: "Rindu Kampung", pinyin: "Jǔ tóu wàng míng yuè, dī tóu sī gùxiāng.", hanzi: "举头望明月，低头思故乡。", options: ["Menengadah menatap bulan, menunduk merindukan kampung halaman.", "Berjalan jauh mengejar mimpi.", "Menyanyi di bawah hujan deras.", "Menulis surat di tepi danau.", "Menanti fajar di puncak menara."], answer: 0, exp: { id: "Rindu kampung halaman dalam puisi klasik.", en: "Homesickness in classical poetry." }, pedagogy: { kids: "Menengadah lalu menunduk rindu rumah.", teen: "Antitesis jǔ tóu vs dī tóu.", adult: "Gerak tubuh sebagai proyeksi nostalgia." } },
+      { topic: "Musim & Alam", pinyin: "Chūn mián bù jué xiǎo, chùchù wén tí niǎo.", hanzi: "春眠不觉晓，处处闻啼鸟。", options: ["Tidur musim semi tak terasa fajar, terdengar kicau burung.", "Malam dingin tanpa bintang.", "Daun kering jatuh di atap.", "Ombak menghantam karang.", "Salju turun sepanjang hari."], answer: 0, exp: { id: "Awal puisi Chun Xiao (Meng Hao Ran).", en: "Opening of Meng Hao Ran's Spring Dawn." }, pedagogy: { kids: "Bangun tidur dengar burung.", teen: "Pengulangan chùchù (di mana-mana).", adult: "Sensasi auditori pagi musim semi." } },
+      { topic: "Musim & Alam", pinyin: "Yè lái fēng yǔ shēng, huā luò zhī duōshǎo.", hanzi: "夜来风雨声，花落知多少。", options: ["Malam terdengar angin dan hujan, entah berapa bunga gugur.", "Pagi cerah penuh tawa anak.", "Langit biru tanpa awan.", "Sungai membeku di musim dingin.", "Lampu kota menyala terang."], answer: 0, exp: { id: "Melankolia keindahan bunga yang gugur.", en: "Poetic reflection on fallen blossoms." }, pedagogy: { kids: "Hujan malam bikin bunga jatuh.", teen: "Pertanyaan retoris zhī duōshǎo.", adult: "Inferensi visual dari jejak suara." } },
+      { topic: "Panorama Alam", pinyin: "Bái rì yī shān jìn, Huáng hé rù hǎi liú.", hanzi: "白日依山尽，黄河入海流。", options: ["Mentari tenggelam di balik gunung, Sungai Kuning mengalir ke laut.", "Awan putih melayang di angkasa.", "Angin bertiup di padang rumput.", "Bulan purnama di atas danau.", "Hujan membasahi hutan pinus."], answer: 0, exp: { id: "Panorama megah dalam puisi Wang Zhihuan.", en: "Grand scenery from Wang Zhihuan." }, pedagogy: { kids: "Matahari terbenam & sungai mengalir.", teen: "Komposisi vertikal-horizontal.", adult: "Estetika ruang luas Wang Zhihuan." } },
+      { topic: "Filosofi & Perspektif", pinyin: "Yù qióng qiān lǐ mù, gèng shàng yì céng lóu.", hanzi: "欲穷千里目，更上一层楼。", options: ["Ingin melihat sejauh seribu li, naiklah satu tingkat lagi.", "Ingin beristirahat, duduklah di tepi jalan.", "Ingin menulis syair, siapkan tinta.", "Ingin menyeberang, tunggu perahu.", "Ingin berteduh, cari pohon besar."], answer: 0, exp: { id: "Pesan filosofis tentang usaha dan perspektif.", en: "Philosophical call to rise higher." }, pedagogy: { kids: "Naik ke atas biar lihat lebih jauh.", teen: "Korelasi usaha & sudut pandang.", adult: "Aforisme pertumbuhan bertahap." } },
+      { topic: "Simbolisme Cinta", pinyin: "Hóng dòu shēng nán guó, chūn lái fā jǐ zhī.", hanzi: "红豆生南国，春来发几枝。", options: ["Biji saga tumbuh di selatan, bersemi saat musim semi.", "Teratai mekar di kolam batu.", "Bambu tumbuh di lereng curam.", "Pinus hijau di tengah salju.", "Mawar merah di balik pagar."], answer: 0, exp: { id: "Simbol cinta dan kerinduan (Wang Wei).", en: "Symbol of affection (Wang Wei)." }, pedagogy: { kids: "Biji merah tumbuh di selatan.", teen: "Alusi objek ke emosi.", adult: "Simbolisme klasik Wang Wei." } },
+      { topic: "Filosofi Kerja", pinyin: "Cǎi dé bǎi huā chéng mì hòu, wéi shuí xīn kǔ wéi shuí tián.", hanzi: "采得百花成蜜后，为谁辛苦为谁甜。", options: ["Setelah mengolah madu dari bunga, untuk siapa lelah dan manisnya.", "Mengejar kupu-kupu di padang.", "Menyiram taman setiap sore.", "Memetik buah di kebun.", "Menyimpan benih di lumbung."], answer: 0, exp: { id: "Refleksi pengorbanan dan hasil kerja.", en: "Reflection on labor and sweetness." }, pedagogy: { kids: "Lebah mengolah madu dari bunga.", teen: "Paralelisme pertanyaan wéi shuí.", adult: "Ironi sosial kerja kolektif." } },
+      { topic: "Harapan & Ketabahan", pinyin: "Shān zhòng shuǐ fù yí lù wú, liǔ àn huā míng yòu yì cūn.", hanzi: "山重水复疑无路，柳暗花明又一村。", options: ["Tampak buntu di balik gunung & sungai, lalu muncul desa penuh bunga.", "Jalan lurus tanpa tikungan.", "Kabut tebal menutupi lembah.", "Malam gelap tanpa pelita.", "Angin kencang merobohkan pagar."], answer: 0, exp: { id: "Harapan baru di balik kesulitan (Lu You).", en: "Hope after a dead end (Lu You)." }, pedagogy: { kids: "Setelah jalan buntu ada desa indah.", teen: "Idiom klasik liǔ àn huā míng.", adult: "Pembalikan perspektif dialektis." } },
+      { topic: "Nuansa Musim", pinyin: "Qīng míng shí jié yǔ fēn fēn, lù shàng xíng rén yù duàn hún.", hanzi: "清明时节雨纷纷，路上行人欲断魂。", options: ["Saat Qingming gerimis turun, pejalan diliputi haru.", "Saat panen tiba, desa bersorak.", "Saat festival lentera, langit bersinar.", "Saat fajar menyingsing, embun menetes.", "Saat senja tiba, angin mereda."], answer: 0, exp: { id: "Nuansa sendu di hari Qingming (Du Mu).", en: "Melancholic Qingming mood (Du Mu)." }, pedagogy: { kids: "Gerimis di hari peringatan.", teen: "Latar waktu & suasana batin.", adult: "Pathetic fallacy dalam Du Mu." } },
+      { topic: "Ketangguhan", pinyin: "Méi huā xiāng zì kǔ hán lái.", hanzi: "梅花香自苦寒来。", options: ["Harum bunga plum lahir dari dingin yang pahit.", "Bunga mawar mekar di musim panas.", "Pohon cemara tumbuh di pantai.", "Daun teratai layu di senja.", "Angin lembut membawa awan."], answer: 0, exp: { id: "Ketangguhan dalam ujian hidup.", en: "Resilience forged by hardship." }, pedagogy: { kids: "Bunga plum harum karena dingin.", teen: "Kausalitas metaforis.", adult: "Etos ketahanan melalui kesulitan." } },
+      { topic: "Puisi Modern", pinyin: "Zài jiàn Kāngqiáo, bù qīngcǎo de dìfang.", hanzi: "再见康桥，不青草的地方。", options: ["Selamat tinggal Cam, di tempat rumput hijau.", "Selamat datang di kota pelabuhan.", "Menanti kereta di peron.", "Menyusuri jembatan kayu.", "Menyapa angin di lembah."], answer: 0, exp: { id: "Nuansa puisi modern Xu Zhimo.", en: "Modern poem imagery by Xu Zhimo." }, pedagogy: { kids: "Pamit di tepi rumput hijau.", teen: "Lirisisme modern Xu Zhimo.", adult: "Transisi liris pasca-klasik." } },
+      { topic: "Panorama Alam", pinyin: "Fēng chuī cǎo dī jiàn niú yáng.", hanzi: "风吹草低见牛羊。", options: ["Angin meniup rumput hingga tampak sapi dan domba.", "Hujan deras menenggelamkan sawah.", "Kabut menutupi puncak gunung.", "Ombak menyapu pasir putih.", "Bintang jatuh di malam sepi."], answer: 0, exp: { id: "Hamparan padang rumput yang luas.", en: "Vast grassland imagery." }, pedagogy: { kids: "Angin buka rumput, sapi terlihat.", teen: "Dinamika visual padang stepa.", adult: "Realisme pastoral singkat." } },
+      { topic: "Festival & Cahaya", pinyin: "Dōng fēng yè fàng huā qiān shù.", hanzi: "东风夜放花千树。", options: ["Angin timur malam menyalakan ribuan cahaya bunga/lentera.", "Salju turun memutihkan atap.", "Daun gugur diterpa badai.", "Sungai tenang di bawah kabut.", "Embun pagi di daun teh."], answer: 0, exp: { id: "Kemeriahan malam festival lentera.", en: "Festive lantern night imagery." }, pedagogy: { kids: "Ribuan cahaya lentera malam.", teen: "Hiperbola puitis (qiān shù).", adult: "Sublimasi cahaya festival." } },
+      { topic: "Filosofi Ilmu", pinyin: "Wèn qú nǎ dé qīng rú xǔ, wéi yǒu yuán tóu huó shuǐ lái.", hanzi: "问渠哪得清如许，为有源头活水来。", options: ["Mengapa kolam begitu jernih? Karena ada aliran air segar dari hulu.", "Mengapa langit begitu luas? Karena tanpa awan.", "Mengapa malam begitu sunyi? Karena semua tidur.", "Mengapa angin bertiup? Karena musim berganti.", "Mengapa bunga layu? Karena kemarau."], answer: 0, exp: { id: "Makna pembaruan ilmu yang berkelanjutan.", en: "Continuous renewal of knowledge." }, pedagogy: { kids: "Air jernih karena mengalir terus.", teen: "Analogi mata air & belajar.", adult: "Metafora epistemologis pembaruan." } },
+      { topic: "Citra Bulan & Malam", pinyin: "Míng yuè jǐ shí yǒu, bǎ tiān wèn qīng tiān.", hanzi: "明月几时有，把酒问青天。", options: ["Sejak kapan ada bulan terang, mengangkat cawan bertanya ke langit.", "Menyusun bintang di atas bukit.", "Menghitung perahu di teluk.", "Menyanyi di tepi api unggun.", "Menulis sajak di atas batu."], answer: 0, exp: { id: "Puisi Su Shi yang penuh perenungan.", en: "Contemplative line by Su Shi." }, pedagogy: { kids: "Bertanya ke langit sambil minum.", teen: "Dialog kosmik Su Shi.", adult: "Kontemplasi eksistensial." } },
+      { topic: "Panorama Alam", pinyin: "Qīng shān yī dù yún chū xiù, míng yuè liǎng qiān lǐ xiāng suí.", hanzi: "青山一度云出岫，明月两千里相随。", options: ["Awan keluar dari gunung, bulan menemani ribuan li.", "Hujan turun di lembah sunyi.", "Angin membawa daun ke sungai.", "Fajar menyinari menara tua.", "Salju menyelimuti jalan setapak."], answer: 0, exp: { id: "Keindahan alam yang menemani perjalanan.", en: "Nature accompanying a journey." }, pedagogy: { kids: "Awan & bulan menemani jalan.", teen: "Personifikasi alam.", adult: "Ketersinambungan ruang-waktu." } },
+      { topic: "Nuansa Musim", pinyin: "Lǜ yì nóng yīn wǔ yuè tiān.", hanzi: "绿意浓阴五岳天。", options: ["Rindang hijau menaungi langit di bulan kelima.", "Pasir emas berkilau di gurun.", "Langit senja berwarna jingga.", "Es mencair di puncak gunung.", "Angin laut berembus pelan."], answer: 0, exp: { id: "Kesegaran musim panas dalam puisi.", en: "Lush summer shade imagery." }, pedagogy: { kids: "Pohon rindang di musim panas.", teen: "Kepadatan warna & bayangan.", adult: "Impresi kromatik musim panas." } },
+      { topic: "Filosofi Hidup", pinyin: "Rén yǒu bēi huān lí hé, yuè yǒu yīn qíng yuán quē.", hanzi: "人有悲欢离合，月有阴晴圆缺。", options: ["Manusia alami suka-duka & temu-pisah, bulan ada terang-gerhana.", "Musim berganti tanpa henti.", "Sungai mengalir ke arah yang sama.", "Bunga mekar lalu layu.", "Angin berembus dari timur."], answer: 0, exp: { id: "Filosofi menerima pasang surut kehidupan.", en: "Accepting life's cycles like the moon." }, pedagogy: { kids: "Hidup ada senang-sedih seperti bulan.", teen: "Simetri kosmik manusia & bulan.", adult: "Siklus dualitas filosofis." } },
+      { topic: "Nuansa Musim", pinyin: "Qiū fēng qīng fú luò yè guī.", hanzi: "秋风轻拂落叶归。", options: ["Angin gugur membelai daun jatuh kembali ke tanah.", "Embrio bunga tumbuh di balik salju.", "Mentari pagi membangunkan kota.", "Ombak berkejaran di pantai.", "Lentera terbang ke angkasa."], answer: 0, exp: { id: "Penutup syair musim gugur yang damai.", en: "Peaceful autumn closing line." }, pedagogy: { kids: "Angin pelan menjatuhkan daun.", teen: "Verba guī (kembali).", adult: "Resolusi siklik musim gugur." } }
     ];
 
     const QUESTION_BANKS = {
@@ -1043,7 +1177,6 @@
       return m > 0 ? `${m}m ${String(rem).padStart(2, "0")}s` : `${rem}s`;
     }
 
-    // Validasi format nama sah: melarang '-' tunggal / tepi dan simbol tidak valid.
     function validateNamePart(raw, lang = state.lang) {
       const t = I18N[lang] || I18N.id;
       const v = String(raw || "").trim();
@@ -1058,6 +1191,15 @@
 
     function normalizeNameKey(name) {
       return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function toLocalDateKey(isoOrDate = new Date()) {
+      const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+      if (Number.isNaN(d.getTime())) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
     function defaultState() {
@@ -1075,6 +1217,10 @@
         secondsPerQuestion: 30,
         index: 0,
         answersByCat: { vocab: {}, story: {}, poem: {} },
+        answerTimestampsByCat: { vocab: {}, story: {}, poem: {} },
+        questionShownAt: null,
+        retryWrongOnly: false,
+        retryQueue: [],
         timeLeft: 30,
         timerExpired: false,
         completed: false,
@@ -1115,7 +1261,13 @@
             vocab: (parsed.answersByCat && parsed.answersByCat.vocab) || {},
             story: (parsed.answersByCat && parsed.answersByCat.story) || {},
             poem: (parsed.answersByCat && parsed.answersByCat.poem) || {}
-          }
+          },
+          answerTimestampsByCat: {
+            vocab: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.vocab) || {},
+            story: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.story) || {},
+            poem: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.poem) || {}
+          },
+          retryQueue: Array.isArray(parsed.retryQueue) ? parsed.retryQueue : []
         };
         if (!hasValidName(base.firstName, base.lastName)) {
           base.sessionStarted = false;
@@ -1142,6 +1294,44 @@
     let clientIp = localStorage.getItem(KEY_IP) || localStorage.getItem("pinyin_meaning_quiz_client_ip_v6") || "Detecting...";
     let intervalId = null;
     let advanceTimeoutId = null;
+    let isSpeaking = false;
+
+    function stopAudio() {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      isSpeaking = false;
+      const btn = document.getElementById("btnListen");
+      if (btn) btn.textContent = I18N[state.lang].listenBtn;
+    }
+
+    function speakZhCN(text) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        toast(I18N[state.lang].ttsUnavailable);
+        return;
+      }
+      if (isSpeaking) {
+        stopAudio();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text || "").trim());
+        utter.lang = "zh-CN";
+        utter.rate = (AGE_PROFILES[normalizeAgeGroup(state.ageGroup)] || AGE_PROFILES.adult).speechRate;
+        utter.onstart = () => {
+          isSpeaking = true;
+          const btn = document.getElementById("btnListen");
+          if (btn) btn.textContent = I18N[state.lang].stopListenBtn;
+        };
+        utter.onend = () => stopAudio();
+        utter.onerror = () => stopAudio();
+        window.speechSynthesis.speak(utter);
+      } catch {
+        stopAudio();
+        toast(I18N[state.lang].ttsUnavailable);
+      }
+    }
 
     async function detectClientIp() {
       if (localStorage.getItem(KEY_IP)) {
@@ -1213,16 +1403,65 @@
       return history.filter(h => `${normalizeNameKey(h.name)}::${h.category || "vocab"}` === key).length;
     }
 
+    function getWrongQuestionIndices(cat = state.category) {
+      const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
+      const ans = state.answersByCat[cat] || {};
+      const wrong = [];
+      for (let i = 0; i < bank.length; i++) {
+        if (ans[i] !== undefined && ans[i] !== bank[i].answer) {
+          wrong.push(i);
+        }
+      }
+      return wrong;
+    }
+
+    function startRetryWrongOnly() {
+      const wrong = getWrongQuestionIndices(state.category);
+      if (!wrong.length) {
+        toast(I18N[state.lang].noWrongToast);
+        return;
+      }
+      stopAudio();
+      clearPendingAdvance();
+      state.retryWrongOnly = true;
+      state.retryQueue = wrong;
+      state.completed = false;
+      state.timerExpired = false;
+      state.timerStopped = false;
+      state.index = wrong[0];
+      state.questionShownAt = Date.now();
+      const ans = { ...(state.answersByCat[state.category] || {}) };
+      for (const idx of wrong) delete ans[idx];
+      state.answersByCat[state.category] = ans;
+      state.view = "quiz";
+      saveState();
+      render();
+      startTimer();
+    }
+
+    function exitRetryWrongOnly() {
+      stopAudio();
+      state.retryWrongOnly = false;
+      state.retryQueue = [];
+      state.index = 0;
+      state.questionShownAt = Date.now();
+      saveState();
+      render();
+    }
+
     function getAnsweredDetails(cat = state.category) {
       const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
       const ans = state.answersByCat[cat] || {};
+      const ts = state.answerTimestampsByCat[cat] || {};
       const list = [];
       for (let i = 0; i < bank.length; i++) {
         if (ans[i] !== undefined) {
           list.push({
             num: i + 1,
+            topic: bank[i].topic || cat,
             pinyin: bank[i].pinyin,
-            correct: ans[i] === bank[i].answer
+            correct: ans[i] === bank[i].answer,
+            durationSec: typeof ts[i] === "number" ? ts[i] : null
           });
         }
       }
@@ -1238,6 +1477,116 @@
       const accuracy = answered ? Math.round((correct / answered) * 100) : 0;
       const pct = Math.round((correct / total) * 100);
       return { total, answered, correct, accuracy, pct, details };
+    }
+
+    function computeLocalStreakAndWeekly(nameFilter = "") {
+      const normName = normalizeNameKey(nameFilter);
+      const items = history.filter(h => !normName || normalizeNameKey(h.name) === normName);
+      const dateSet = new Set();
+      for (const h of items) {
+        const key = toLocalDateKey(h.date);
+        if (key) dateSet.add(key);
+      }
+
+      let streak = 0;
+      const cursor = new Date();
+      if (!dateSet.has(toLocalDateKey(cursor))) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (dateSet.has(toLocalDateKey(cursor))) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      const now = new Date();
+      const dayOfWeek = now.getDay(); // 0=Sun
+      const diffToMonday = (dayOfWeek + 6) % 7;
+      const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+      weekStart.setHours(0, 0, 0, 0);
+
+      let weeklySessions = 0;
+      for (const h of items) {
+        const d = new Date(h.date);
+        if (!Number.isNaN(d.getTime()) && d >= weekStart) {
+          weeklySessions += 1;
+        }
+      }
+
+      const target = (AGE_PROFILES[normalizeAgeGroup(state.ageGroup)] || AGE_PROFILES.adult).weeklyTarget;
+      return { streak, weeklySessions, weeklyTarget: target };
+    }
+
+    function buildParticipantSummary(nameFilter = fullName()) {
+      const cats = ["vocab", "story", "poem"];
+      const byCategory = {};
+      const topicStats = new Map();
+      const durations = [];
+
+      for (const cat of cats) {
+        const st = getStats(cat);
+        byCategory[cat] = {
+          label: categoryLabel(cat, state.lang),
+          correct: st.correct,
+          answered: st.answered,
+          total: st.total,
+          accuracy: st.accuracy,
+          pct: st.pct
+        };
+        for (const d of st.details) {
+          if (typeof d.durationSec === "number" && d.durationSec >= 0) {
+            durations.push(d.durationSec);
+          }
+          const cur = topicStats.get(d.topic) || { topic: d.topic, correct: 0, total: 0 };
+          cur.total += 1;
+          if (d.correct) cur.correct += 1;
+          topicStats.set(d.topic, cur);
+        }
+      }
+
+      const avgTimeSec = durations.length
+        ? (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1)
+        : "0.0";
+
+      const weakestTopics = Array.from(topicStats.values())
+        .map(t => ({ ...t, acc: Math.round((t.correct / t.total) * 100) }))
+        .sort((a, b) => a.acc - b.acc || b.total - a.total)
+        .slice(0, 3);
+
+      const streakInfo = computeLocalStreakAndWeekly(nameFilter);
+
+      const lines = [
+        `RINGKASAN PESERTA / PARTICIPANT SUMMARY`,
+        `Nama: ${nameFilter || "-"}`,
+        `Kelompok Usia: ${ageGroupLabel(state.ageGroup, state.lang)}`,
+        `Streak Harian (Lokal): ${streakInfo.streak} hari`,
+        `Target Mingguan: ${streakInfo.weeklySessions}/${streakInfo.weeklyTarget} sesi`,
+        `Rata-rata Waktu / Soal: ${avgTimeSec} detik`,
+        `Akurasi per Kategori:`,
+        `  - ${byCategory.vocab.label}: ${byCategory.vocab.accuracy}% (${byCategory.vocab.correct}/${byCategory.vocab.answered} terjawab, ${byCategory.vocab.pct}% total)`,
+        `  - ${byCategory.story.label}: ${byCategory.story.accuracy}% (${byCategory.story.correct}/${byCategory.story.answered} terjawab, ${byCategory.story.pct}% total)`,
+        `  - ${byCategory.poem.label}: ${byCategory.poem.accuracy}% (${byCategory.poem.correct}/${byCategory.poem.answered} terjawab, ${byCategory.poem.pct}% total)`,
+        `3 Topik Terlemah: ${weakestTopics.length ? weakestTopics.map(w => `${w.topic} (${w.acc}%)`).join(", ") : "Belum ada data"}`
+      ];
+
+      return {
+        byCategory,
+        avgTimeSec,
+        weakestTopics,
+        streakInfo,
+        text: lines.join("\n")
+      };
+    }
+
+    function copySummaryText() {
+      const summary = buildParticipantSummary();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary.text).then(
+          () => toast(I18N[state.lang].summaryCopied),
+          () => toast(I18N[state.lang].summaryCopied)
+        );
+      } else {
+        toast(I18N[state.lang].summaryCopied);
+      }
     }
 
     function clearPendingAdvance() {
@@ -1265,6 +1614,7 @@
           state.timerExpired = true;
           state.timerRunning = false;
           state.completed = true;
+          stopAudio();
           clearPendingAdvance();
           stopIntervalOnly();
           recordAttemptToHistory("expired");
@@ -1278,6 +1628,7 @@
     }
 
     function stopTimerSession() {
+      stopAudio();
       clearPendingAdvance();
       stopIntervalOnly();
       state.timerRunning = false;
@@ -1321,6 +1672,7 @@
       state.firstName = document.getElementById("firstName").value;
       state.lastName = document.getElementById("lastName").value;
       if (!hasValidName()) {
+        stopAudio();
         state.sessionStarted = false;
         state.timerRunning = false;
         state.view = "quiz";
@@ -1351,12 +1703,16 @@
     }
 
     function handleCategoryChange() {
+      stopAudio();
       clearPendingAdvance();
       stopIntervalOnly();
       const prevTimerEnabled = state.timerEnabled;
       const prevDuration = normalizeTotalDuration(state.secondsPerQuestion);
       state.category = document.getElementById("categorySelect").value;
+      state.retryWrongOnly = false;
+      state.retryQueue = [];
       state.index = 0;
+      state.questionShownAt = Date.now();
       state.secondsPerQuestion = prevDuration;
       state.timeLeft = getTotalDurationForCategory(state.category, prevDuration);
       state.timerExpired = false;
@@ -1412,12 +1768,14 @@
     }
 
     function setLang(lang) {
+      stopAudio();
       state.lang = lang;
       saveState();
       render();
     }
 
     function switchView(view) {
+      stopAudio();
       if ((view === "history" || view === "certificate") && !canAccessUtilityButtons()) {
         toast(I18N[state.lang].lockedFeature);
         return;
@@ -1429,6 +1787,7 @@
     }
 
     function startQuiz() {
+      stopAudio();
       state.firstName = document.getElementById("firstName").value.trim().replace(/\s+/g, " ");
       state.lastName = document.getElementById("lastName").value.trim().replace(/\s+/g, " ");
       const fRes = validateNamePart(state.firstName, state.lang);
@@ -1446,8 +1805,12 @@
       state.secondsPerQuestion = normalizeTotalDuration(document.getElementById("secPerQ").value);
       state.sessionStarted = true;
       state.lastClearNotice = false;
+      state.retryWrongOnly = false;
+      state.retryQueue = [];
       state.index = 0;
+      state.questionShownAt = Date.now();
       state.answersByCat[state.category] = {};
+      state.answerTimestampsByCat[state.category] = {};
       state.timeLeft = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
       state.timerExpired = false;
       state.timerStopped = false;
@@ -1488,7 +1851,6 @@
       if (existingIdx >= 0) history[existingIdx] = entry;
       else history.unshift(entry);
 
-      // Batas maksimal 3 percobaan per nama + kategori agar konsisten antar-sesi.
       const key = `${normalizeNameKey(nameVal)}::${state.category}`;
       let seen = 0;
       history = history.filter(h => {
@@ -1509,6 +1871,12 @@
       if (ans[state.index] !== undefined) return;
       ans[state.index] = idx;
       state.answersByCat[state.category] = ans;
+
+      const tsMap = state.answerTimestampsByCat[state.category] || {};
+      const elapsedSec = state.questionShownAt ? Math.max(0.2, (Date.now() - state.questionShownAt) / 1000) : 2.0;
+      tsMap[state.index] = Number(elapsedSec.toFixed(1));
+      state.answerTimestampsByCat[state.category] = tsMap;
+
       saveState();
       recordAttemptToHistory("auto-saved");
       render();
@@ -1517,8 +1885,21 @@
       const bank = currentQuestions();
       advanceTimeoutId = setTimeout(() => {
         if (state.view !== "quiz" || state.completed || isQuizLocked()) return;
+        if (state.retryWrongOnly) {
+          const pos = state.retryQueue.indexOf(state.index);
+          if (pos >= 0 && pos < state.retryQueue.length - 1) {
+            state.index = state.retryQueue[pos + 1];
+            state.questionShownAt = Date.now();
+            saveState();
+            render();
+          } else {
+            finishQuiz();
+          }
+          return;
+        }
         if (state.index < bank.length - 1) {
           state.index += 1;
+          state.questionShownAt = Date.now();
           saveState();
           render();
         } else {
@@ -1529,25 +1910,39 @@
 
     function moveQuestion(delta) {
       if (isQuizLocked()) return;
+      stopAudio();
       clearPendingAdvance();
       const bank = currentQuestions();
+      if (state.retryWrongOnly && state.retryQueue.length) {
+        const pos = state.retryQueue.indexOf(state.index);
+        const nextPos = Math.min(Math.max(pos + delta, 0), state.retryQueue.length - 1);
+        state.index = state.retryQueue[nextPos];
+        state.questionShownAt = Date.now();
+        saveState();
+        render();
+        return;
+      }
       const next = state.index + delta;
       if (next < 0 || next >= bank.length) return;
       state.index = next;
+      state.questionShownAt = Date.now();
       saveState();
       render();
     }
 
     function jumpTo(i) {
       if (isQuizLocked()) return;
+      stopAudio();
       clearPendingAdvance();
       const bank = currentQuestions();
       state.index = Math.min(Math.max(i, 0), bank.length - 1);
+      state.questionShownAt = Date.now();
       saveState();
       render();
     }
 
     function finishQuiz() {
+      stopAudio();
       clearPendingAdvance();
       stopIntervalOnly();
       state.timerRunning = false;
@@ -1577,6 +1972,7 @@
         return;
       }
       if (!confirm(t.confirmClear)) return;
+      stopAudio();
       clearPendingAdvance();
       stopIntervalOnly();
       localStorage.removeItem(KEY_STATE);
@@ -1616,7 +2012,6 @@
       }
     }
 
-    // Uji regresi internal untuk rumus akurasi, durasi timer, usia, validasi nama, dan kuota histori.
     function runRegressionTests() {
       const checks = [];
       const assert = (cond, label) => checks.push({ ok: Boolean(cond), label });
@@ -1630,18 +2025,23 @@
       assert(normalizeAgeGroup("kids") === "kids", "age kids valid");
       assert(normalizeAgeGroup("invalid") === "adult", "age fallback adult");
       assert(AGE_PROFILES.kids.recommendedDuration === 90, "kids timer recommendation 90s");
+      assert(AGE_PROFILES.kids.weeklyTarget === 5, "kids weekly target 5");
 
       assert(normalizeTotalDuration(30) === 30, "timer 30s valid");
       assert(normalizeTotalDuration(999) === 30, "timer fallback 30s");
 
       const sample = [
-        { name: "Budi Santoso", category: "vocab", id: 4 },
-        { name: "Budi Santoso", category: "vocab", id: 3 },
-        { name: "Budi Santoso", category: "vocab", id: 2 },
-        { name: "Budi Santoso", category: "vocab", id: 1 }
+        { name: "Budi Santoso", category: "vocab", id: 4, date: new Date().toISOString() },
+        { name: "Budi Santoso", category: "vocab", id: 3, date: new Date().toISOString() },
+        { name: "Budi Santoso", category: "vocab", id: 2, date: new Date().toISOString() },
+        { name: "Budi Santoso", category: "vocab", id: 1, date: new Date().toISOString() }
       ];
       const capped = enforceHistoryQuota(sample, MAX_ATTEMPTS_PER_NAME);
       assert(capped.length === 3 && capped[0].id === 4, "quota max 3 per name+category");
+
+      assert(toLocalDateKey(new Date(2026, 11, 28, 23, 59)) === "2026-12-28", "local date key");
+      const summary = buildParticipantSummary("Test User");
+      assert(typeof summary.text === "string" && summary.text.includes("3 Topik Terlemah"), "participant summary text");
 
       assert(Array.isArray(CHANGE_LOG) && CHANGE_LOG.length > 0, "changelog present");
 
@@ -1684,6 +2084,7 @@
 
       if (state.view === "history") {
         pager.innerHTML = "";
+        const summary = buildParticipantSummary(fullName());
         const rows = history.length
           ? history.map(h => {
               const details = Array.isArray(h.answeredDetails) ? h.answeredDetails : [];
@@ -1713,7 +2114,7 @@
         ).join("");
 
         main.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2 style="margin:0;">${t.histTitle}</h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn" onclick="switchView('quiz')">${t.backQuiz}</button>
@@ -1721,8 +2122,26 @@
               <button type="button" class="btn danger" onclick="clearHistory()">${t.delHist}</button>
             </div>
           </div>
+
+          <section class="summary-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong>${t.summaryTitle}</strong>
+              <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" onclick="copySummaryText()">${t.copySummary}</button>
+                <button type="button" class="btn primary" onclick="window.print()">${t.printSummary}</button>
+              </div>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-box"><strong>${t.streakLbl}:</strong> ${summary.streakInfo.streak} hari</div>
+              <div class="summary-box"><strong>${t.weeklyLbl}:</strong> ${summary.streakInfo.weeklySessions} / ${summary.streakInfo.weeklyTarget}</div>
+              <div class="summary-box"><strong>${t.avgTimeLbl}:</strong> ${summary.avgTimeSec}s</div>
+              <div class="summary-box"><strong>${t.weakestLbl}:</strong> ${summary.weakestTopics.length ? summary.weakestTopics.map(w => `${w.topic} (${w.acc}%)`).join(", ") : "-"}</div>
+            </div>
+            <textarea class="summary-text" readonly aria-label="Participant Summary">${summary.text}</textarea>
+          </section>
+
           <div class="history-list">${rows}</div>
-          <div class="changelog-box">
+          <div class="changelog-box no-print">
             <strong>Change Log &amp; Governance</strong>
             <ul style="margin:6px 0 0; padding-left:18px;">${logRows}</ul>
           </div>
@@ -1736,6 +2155,7 @@
         const catText = categoryLabel(state.category, state.lang);
         const ageText = ageGroupLabel(state.ageGroup, state.lang);
         const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
+        const streakInfo = computeLocalStreakAndWeekly(nameDisplay);
         const modeText = `${catText} · ${ageText} · ${state.timerEnabled ? `Timer ${totalSec}s` : (state.lang === "id" ? "Tanpa Timer" : "No Timer")}`;
         main.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -1759,7 +2179,7 @@
               <div class="cert-meta">
                 <div><strong>${t.certScoreLbl}:</strong> ${stats.correct} / ${stats.total} (${stats.pct}%)</div>
                 <div><strong>${t.certModeLbl}:</strong> ${modeText}</div>
-                <div><strong>${t.certDateLbl}:</strong> ${new Date().toLocaleDateString(state.lang === "id" ? "id-ID" : "en-US")}</div>
+                <div><strong>${t.certDateLbl}:</strong> ${new Date().toLocaleDateString(state.lang === "id" ? "id-ID" : "en-US")} · Streak ${streakInfo.streak}d</div>
               </div>
             </div>
           </div>
@@ -1797,14 +2217,17 @@
         const ageText = ageGroupLabel(state.ageGroup, state.lang);
         const bannerHtml = state.timerExpired ? `<div class="banner-lock">${t.lockedBanner}</div>` : "";
         const usedQuota = countAttemptsForNameCat(fullName(), state.category);
+        const wrongCount = getWrongQuestionIndices(state.category).length;
+        const streakInfo = computeLocalStreakAndWeekly(fullName());
         main.innerHTML = `
           ${bannerHtml}
           <div style="text-align:center; padding:12px 0;">
             <h2 style="margin:0 0 8px;">${t.sumTitle}</h2>
             <div style="font-size:2.5rem; font-weight:800; color:var(--primary); margin:8px 0;">${stats.correct} / ${stats.total}</div>
             <p style="color:var(--muted);">${t.sumSub(fullName(), catText, ageText, stats.correct, stats.total, stats.pct)}</p>
-            <small style="color:var(--muted);">${t.quotaNote(usedQuota, MAX_ATTEMPTS_PER_NAME)}</small>
+            <small style="color:var(--muted);">${t.quotaNote(usedQuota, MAX_ATTEMPTS_PER_NAME)} · ${t.streakLbl}: ${streakInfo.streak}d · ${t.weeklyLbl}: ${streakInfo.weeklySessions}/${streakInfo.weeklyTarget}</small>
             <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px;">
+              ${wrongCount > 0 ? `<button type="button" class="btn warn" onclick="startRetryWrongOnly()">${t.retryWrongBtn} (${wrongCount})</button>` : ""}
               <button type="button" class="btn primary" onclick="switchView('certificate')">${t.goCert}</button>
               <button type="button" class="btn" onclick="switchView('history')">${t.goHist}</button>
               <button type="button" class="btn" onclick="startQuiz()">${t.retake}</button>
@@ -1820,6 +2243,8 @@
       const answered = chosen !== undefined;
       const locked = isQuizLocked();
       const letters = ["A", "B", "C", "D", "E"];
+      const ageKey = normalizeAgeGroup(state.ageGroup);
+      const profile = AGE_PROFILES[ageKey];
 
       const optsHtml = q.options.map((opt, idx) => {
         let cls = "opt";
@@ -1840,33 +2265,44 @@
       const expHead = answered && chosen === q.answer
         ? t.ok
         : `${t.bad} · ${t.ansIs} <strong>${q.options[q.answer]}</strong>`;
+      const pedagogyDetail = (q.pedagogy && q.pedagogy[ageKey]) || "";
 
       const catText = categoryLabel(state.category, state.lang);
       const ageText = ageGroupLabel(state.ageGroup, state.lang);
-      const coachText = AGE_PROFILES[normalizeAgeGroup(state.ageGroup)].coach[state.lang];
+      const coachText = profile.coach[state.lang];
       const bannerHtml = state.timerStopped ? `<div class="banner-lock">${t.stoppedBanner}</div>` : "";
       const usedQuota = countAttemptsForNameCat(fullName(), state.category);
+      const wrongCount = getWrongQuestionIndices(state.category).length;
 
       main.innerHTML = `
         ${bannerHtml}
         <div class="q-head">
-          <span>${t.qOf(state.index + 1, bank.length)}</span>
+          <span>${t.qOf(state.index + 1, bank.length)} · <strong>${q.topic || catText}</strong></span>
           <div class="badge-group">
             <span class="badge">${catText}</span>
             <span class="badge">${ageText}</span>
+            ${state.retryWrongOnly ? `<span class="badge warn">${t.retryModeBadge}</span>` : ""}
             <span class="badge">5 Choices</span>
             <span class="badge">${usedQuota}/${MAX_ATTEMPTS_PER_NAME}</span>
           </div>
         </div>
         <div class="prompt">
           <div class="pinyin-main">${q.pinyin}</div>
-          <div class="hanzi-sub">${q.hanzi} · ${t.prompt[state.category]}</div>
+          <div class="hanzi-sub">${q.hanzi} · ${profile.promptPrefix[state.category]}${t.prompt[state.category]}</div>
+          <div class="audio-row">
+            <button type="button" class="btn" id="btnListen" onclick="speakZhCN('${q.hanzi.replace(/'/g, "\\'")}')">${isSpeaking ? t.stopListenBtn : t.listenBtn}</button>
+            ${state.retryWrongOnly
+              ? `<button type="button" class="btn warn" onclick="exitRetryWrongOnly()">${t.exitRetryBtn}</button>`
+              : (wrongCount > 0 ? `<button type="button" class="btn warn" onclick="startRetryWrongOnly()">${t.retryWrongBtn} (${wrongCount})</button>` : "")}
+          </div>
           <div class="age-coach">${coachText}</div>
+          <div class="pedagogy-note">${profile.pedagogyTag[state.lang]}</div>
         </div>
         <div class="options">${optsHtml}</div>
         <div class="${expCls}">
           <div style="font-weight:700; margin-bottom:4px;">${expHead}</div>
           <div>${q.exp[state.lang]}</div>
+          ${pedagogyDetail ? `<div style="margin-top:4px; font-size:0.86rem; color:var(--muted);">${pedagogyDetail}</div>` : ""}
         </div>
         <div class="nav-bar">
           <button type="button" class="btn" ${locked || state.index === 0 ? "disabled" : ""} onclick="moveQuestion(-1)">${t.prev}</button>
