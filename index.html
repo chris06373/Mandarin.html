@@ -362,6 +362,16 @@
       white-space: pre-line;
     }
 
+    .context-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
     .audio-row {
       margin-top: 12px;
       display: flex;
@@ -558,6 +568,17 @@
       color: var(--text);
       resize: vertical;
     }
+
+    .audit-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+
+    .audit-item.ok { border-left: 4px solid var(--ok); }
+    .audit-item.bad { border-left: 4px solid var(--bad); }
 
     .changelog-box {
       margin-top: 16px;
@@ -763,6 +784,14 @@
           <input type="checkbox" id="chkLowData" onchange="handleLowDataChange()" />
           <span id="lblLowData"></span>
         </label>
+        <label>
+          <input type="checkbox" id="chkMinimalPairMode" onchange="handleMinimalPairModeChange()" />
+          <span id="lblMinimalPairMode"></span>
+        </label>
+        <label>
+          <input type="checkbox" id="chkCodeSwitchMode" onchange="handleCodeSwitchModeChange()" />
+          <span id="lblCodeSwitchMode"></span>
+        </label>
       </div>
 
       <div class="setup-footer">
@@ -801,7 +830,7 @@
     <nav class="pager-wrap" id="pagerWrap" aria-label="Question pagination"></nav>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const KEY_STATE = "pinyin_meaning_quiz_state_v8";
@@ -859,6 +888,15 @@
         timerDurations: ALLOWED_TOTAL_DURATIONS,
         certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group, weekly target & anti-cheat receipt)",
         notes: "Menambahkan Penjadwalan Ulasan + ringkasan review (.ics/copy/print), pelafalan zh-CN sesuai vibe usia, Anti-cheat Speedrun Receipt, mode hemat data & release sign-off untuk anak kurang mampu, pengacakan opsi Budaya & Sosial, mode tanpa timer & tanpa auto-advance, serta audio lebih pelan dengan intonasi lebih bagus."
+      },
+      {
+        version: "v8.3-diagnostic-codeswitch-lpr-monotonic-i18n-audit",
+        date: "2026-12-30",
+        scope: "minimal-pair-diagnostic + id-zh-codeswitch + listen-pause-record + monotonic-session-metadata + i18n-receipt-review-signoff + optionOrder-answer-audit",
+        accuracyFormula: "answered ? Math.round((correct / answered) * 100) : 0; pct = Math.round((correct / total) * 100)",
+        timerDurations: ALLOWED_TOTAL_DURATIONS,
+        certificateFormat: "820px card -> html2canvas(scale:2) -> JPG/PDF landscape (includes age group, weekly target & anti-cheat receipt)",
+        notes: "Menambahkan Minimal-Pair & Distractor Diagnostic Mode, Contextual Sentence & Code-Switching Cards (ID ↔ ZH), siklus Listen → Pause → Record zh-CN, pemisahan sessionMetadata berbasis performance.now(), kamus I18N standar untuk receipt/review/sign-off + aria-live + keyboard navigation, serta penyimpanan optionOrder + read-only Answer Audit."
       }
     ];
 
@@ -974,6 +1012,8 @@
         autoAdvanceLbl: "Pindah soal otomatis setelah menjawab (matikan agar santai tanpa otomatis)",
         shuffleCultureSocialLbl: "Acak urutan jawaban Budaya & Sosial",
         lowDataLbl: "Mode Hemat Data & Ramah Anak Kurang Mampu (tanpa efek berat)",
+        minimalPairLbl: "Minimal-Pair & Distractor Diagnostic Mode",
+        codeSwitchLbl: "Contextual Sentence & Code-Switching Cards (ID ↔ ZH)",
         timerNote: "Isi First & Last Name valid (maks. 3 percobaan/nama/kategori) untuk mengaktifkan Mulai, Jadwal Ulasan, Histori, Sertifikat, dan Clear Storage.",
         start: "Mulai / Simpan Sesi",
         stopTimer: "Berhenti",
@@ -1003,8 +1043,14 @@
         kTimer: "Sisa Waktu Total",
         qOf: (i, n) => `Soal ${i} dari ${n}`,
         listenBtn: "Dengar (zh-CN)",
+        pauseBtn: "Jeda",
+        resumeBtn: "Lanjut Dengar",
+        recordBtn: "Rekam Suara",
+        stopRecordBtn: "Stop Rekam",
+        playRecordBtn: "Putar Rekaman",
         stopListenBtn: "Stop Audio",
         ttsUnavailable: "Browser tidak mendukung audio zh-CN (Web Speech API).",
+        recUnavailable: "Browser tidak mendukung perekaman mikrofon (MediaRecorder).",
         retryWrongBtn: "Ulangi Soal Salah Saja",
         exitRetryBtn: "Keluar Mode Salah Saja",
         noWrongToast: "Tidak ada soal salah pada kategori ini.",
@@ -1051,12 +1097,35 @@
         avgTimeLbl: "Rata-rata Waktu / Soal",
         weakestLbl: "3 Topik Terlemah",
         reviewTitle: "Penjadwalan Ulasan & Ringkasan Review",
+        reviewSummaryHeading: "Ringkasan Review (Dapat Direview & Disalin)",
+        reviewEmptyText: "Belum ada jadwal ulasan tersimpan. Klik \"Jadwalkan Ulasan\" pada kuis untuk membuat ringkasan review.",
+        reviewDueLbl: "Jatuh tempo",
+        reviewWrongLbl: "Salah",
+        reviewStableLbl: "Stabil",
+        reviewEmptyList: "Belum ada jadwal ulasan.",
         downloadIcs: "Unduh Kalender (.ics)",
         copyReviewSummary: "Salin Ringkasan Review",
         receiptTitle: "Anti-Cheat Speedrun Receipt",
         copyReceipt: "Salin Receipt",
+        receiptCopied: "Receipt disalin",
         signoffTitle: "Broader Market Reach & Faster Release Sign-Off (Anak Kurang Mampu)",
+        signoffLowBw: "Mode hemat data & offline-friendly aktif",
+        signoffKids: "Audio pelan (zh-CN) & bahasa ramah anak terverifikasi",
+        signoffConsent: "Catatan pendampingan guru/orang tua siap",
+        signoffPlaceholder: "Nama reviewer / koordinator",
+        signoffSaved: "Sign-off rilis tersimpan.",
         saveSignoff: "Simpan Sign-Off Rilis",
+        auditTitle: "Audit Jawaban (Read-Only: Pilihan User vs Kunci & Alasan Pedagogis)",
+        auditUserPick: "Pilihan user",
+        auditKeyPick: "Kunci",
+        auditDiagLbl: "Diagnosis distractor",
+        diagLabels: {
+          tone_minimal_pair: "Minimal-Pair / Kontras Fonetik",
+          semantic_contrast: "Kontras Semantik / Antonim",
+          context_mismatch: "Ketidaksesuaian Konteks Kalimat",
+          culture_transfer: "Transfer Budaya Nusantara",
+          pragmatic_social: "Pragmatik Sosial & Sopan Santun"
+        },
         certTitle: "Sertifikat Pencapaian",
         certHeading: "CERTIFICATE OF COMPLETION",
         certSub: (cat, age) => `Atas penyelesaian Kuis Pinyin — Kategori ${cat} (${age}, 20 Soal)`,
@@ -1101,6 +1170,8 @@
         autoAdvanceLbl: "Auto-advance after answering (off for relaxed manual pacing)",
         shuffleCultureSocialLbl: "Shuffle Culture & Social answer choices",
         lowDataLbl: "Low-Data & Equity Mode for Under-Resourced Kids",
+        minimalPairLbl: "Minimal-Pair & Distractor Diagnostic Mode",
+        codeSwitchLbl: "Contextual Sentence & Code-Switching Cards (ID ↔ ZH)",
         timerNote: "Enter valid First & Last Name (max 3 attempts/name/category) to enable Start, Review Schedule, History, Certificate, and Clear Storage.",
         start: "Start / Save Session",
         stopTimer: "Stop",
@@ -1130,8 +1201,14 @@
         kTimer: "Total Time Left",
         qOf: (i, n) => `Question ${i} of ${n}`,
         listenBtn: "Listen (zh-CN)",
+        pauseBtn: "Pause",
+        resumeBtn: "Resume",
+        recordBtn: "Record",
+        stopRecordBtn: "Stop Rec",
+        playRecordBtn: "Play Rec",
         stopListenBtn: "Stop Audio",
         ttsUnavailable: "Browser does not support zh-CN audio (Web Speech API).",
+        recUnavailable: "Browser does not support microphone recording (MediaRecorder).",
         retryWrongBtn: "Retry Wrong Questions Only",
         exitRetryBtn: "Exit Wrong-Only Mode",
         noWrongToast: "No wrong questions in this category.",
@@ -1178,12 +1255,35 @@
         avgTimeLbl: "Avg Time / Question",
         weakestLbl: "3 Weakest Topics",
         reviewTitle: "Review Scheduler & Review Summary",
+        reviewSummaryHeading: "Review Summary (Reviewable & Copyable)",
+        reviewEmptyText: "No review schedule saved yet. Click \"Schedule Review\" in the quiz to generate a review summary.",
+        reviewDueLbl: "Due",
+        reviewWrongLbl: "Wrong",
+        reviewStableLbl: "Stable",
+        reviewEmptyList: "No review schedule yet.",
         downloadIcs: "Download Calendar (.ics)",
         copyReviewSummary: "Copy Review Summary",
         receiptTitle: "Anti-Cheat Speedrun Receipt",
         copyReceipt: "Copy Receipt",
+        receiptCopied: "Receipt copied",
         signoffTitle: "Broader Market Reach & Faster Release Sign-Off (Under-Resourced Kids)",
+        signoffLowBw: "Low-data & offline-friendly mode active",
+        signoffKids: "Slow zh-CN audio & child-friendly wording verified",
+        signoffConsent: "Teacher/parent guidance note ready",
+        signoffPlaceholder: "Reviewer / coordinator name",
+        signoffSaved: "Release sign-off saved.",
         saveSignoff: "Save Release Sign-Off",
+        auditTitle: "Answer Audit (Read-Only: User Choice vs Key & Pedagogical Rationale)",
+        auditUserPick: "User choice",
+        auditKeyPick: "Key",
+        auditDiagLbl: "Distractor diagnosis",
+        diagLabels: {
+          tone_minimal_pair: "Minimal-Pair / Phonetic Contrast",
+          semantic_contrast: "Semantic / Antonym Contrast",
+          context_mismatch: "Sentence Context Mismatch",
+          culture_transfer: "Indonesian Cultural Transfer",
+          pragmatic_social: "Social Pragmatics & Politeness"
+        },
         certTitle: "Certificate Preview",
         certHeading: "CERTIFICATE OF COMPLETION",
         certSub: (cat, age) => `For completing the Pinyin Quiz — ${cat} Category (${age}, 20 Questions)`,
@@ -1388,7 +1488,19 @@
       return `${y}-${m}-${day}`;
     }
 
+    function createInitialSessionMetadata(seed = Math.floor(Math.random() * 1e9)) {
+      return {
+        seed,
+        activeDurationSec: 0,
+        blurCount: 0,
+        visibilityChangeCount: 0,
+        monotonicStartedAt: typeof performance !== "undefined" ? performance.now() : 0,
+        monotonicAccumulatedMs: 0
+      };
+    }
+
     function defaultState() {
+      const seed = Math.floor(Math.random() * 1e9);
       return {
         lang: "id",
         view: "quiz",
@@ -1397,18 +1509,22 @@
         firstName: "",
         lastName: "",
         sessionStarted: false,
-        sessionSeed: Math.floor(Math.random() * 1e9),
+        sessionSeed: seed,
+        sessionMetadata: createInitialSessionMetadata(seed),
         timerEnabled: false,
         timerRunning: false,
         timerStopped: false,
         autoAdvance: false,
         shuffleCultureSocial: true,
         lowDataMode: false,
+        minimalPairMode: true,
+        codeSwitchMode: true,
         audioSpeedMultiplier: 0.85,
         tabSwitchCount: 0,
         secondsPerQuestion: 30,
         index: 0,
         answersByCat: { vocab: {}, story: {}, poem: {}, culture: {}, social: {} },
+        optionOrderByCat: { vocab: {}, story: {}, poem: {}, culture: {}, social: {} },
         answerTimestampsByCat: { vocab: {}, story: {}, poem: {}, culture: {}, social: {} },
         questionShownAt: null,
         retryWrongOnly: false,
@@ -1444,11 +1560,25 @@
         const normalizedAge = normalizeAgeGroup(parsed.ageGroup);
         const normalizedCat = normalizeCategory(parsed.category);
         const normalizedDuration = normalizeTotalDuration(parsed.secondsPerQuestion);
+        const seed = typeof parsed.sessionSeed === "number" ? parsed.sessionSeed : Math.floor(Math.random() * 1e9);
+        const metaBase = createInitialSessionMetadata(seed);
+        const parsedMeta = parsed.sessionMetadata || {};
         const base = {
           ...defaultState(),
           ...parsed,
           ageGroup: normalizedAge,
           category: normalizedCat,
+          sessionSeed: seed,
+          sessionMetadata: {
+            ...metaBase,
+            ...parsedMeta,
+            seed,
+            activeDurationSec: Number(parsedMeta.activeDurationSec || 0),
+            blurCount: Number(parsedMeta.blurCount || 0),
+            visibilityChangeCount: Number(parsedMeta.visibilityChangeCount || parsed.tabSwitchCount || 0),
+            monotonicAccumulatedMs: Number(parsedMeta.monotonicAccumulatedMs || 0),
+            monotonicStartedAt: typeof performance !== "undefined" ? performance.now() : 0
+          },
           secondsPerQuestion: normalizedDuration,
           timeLeft: typeof parsed.timeLeft === "number" ? parsed.timeLeft : normalizedDuration,
           answersByCat: {
@@ -1457,6 +1587,13 @@
             poem: (parsed.answersByCat && parsed.answersByCat.poem) || {},
             culture: (parsed.answersByCat && parsed.answersByCat.culture) || {},
             social: (parsed.answersByCat && parsed.answersByCat.social) || {}
+          },
+          optionOrderByCat: {
+            vocab: (parsed.optionOrderByCat && parsed.optionOrderByCat.vocab) || {},
+            story: (parsed.optionOrderByCat && parsed.optionOrderByCat.story) || {},
+            poem: (parsed.optionOrderByCat && parsed.optionOrderByCat.poem) || {},
+            culture: (parsed.optionOrderByCat && parsed.optionOrderByCat.culture) || {},
+            social: (parsed.optionOrderByCat && parsed.optionOrderByCat.social) || {}
           },
           answerTimestampsByCat: {
             vocab: (parsed.answerTimestampsByCat && parsed.answerTimestampsByCat.vocab) || {},
@@ -1519,6 +1656,34 @@
     let intervalId = null;
     let advanceTimeoutId = null;
     let isSpeaking = false;
+    let isPaused = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedAudioUrl = null;
+    let isRecording = false;
+    let lastLiveFeedback = "";
+
+    function getMonotonicElapsedMs() {
+      const meta = state.sessionMetadata || createInitialSessionMetadata(state.sessionSeed);
+      const now = typeof performance !== "undefined" ? performance.now() : 0;
+      const activeDelta = (state.sessionStarted && !state.completed && !document.hidden && meta.monotonicStartedAt)
+        ? Math.max(0, now - meta.monotonicStartedAt)
+        : 0;
+      return Math.round((meta.monotonicAccumulatedMs || 0) + activeDelta);
+    }
+
+    function flushMonotonicElapsed() {
+      const meta = state.sessionMetadata || createInitialSessionMetadata(state.sessionSeed);
+      const now = typeof performance !== "undefined" ? performance.now() : 0;
+      if (state.sessionStarted && !state.completed && !document.hidden && meta.monotonicStartedAt) {
+        meta.monotonicAccumulatedMs = (meta.monotonicAccumulatedMs || 0) + Math.max(0, now - meta.monotonicStartedAt);
+      }
+      meta.monotonicStartedAt = now;
+      meta.activeDurationSec = Math.round((meta.monotonicAccumulatedMs || 0) / 1000);
+      meta.seed = state.sessionSeed;
+      meta.visibilityChangeCount = state.tabSwitchCount || meta.visibilityChangeCount || 0;
+      state.sessionMetadata = meta;
+    }
 
     function seededRandom(seed) {
       let s = (Number(seed) || 1) % 2147483647;
@@ -1532,15 +1697,20 @@
     function getPreparedQuestion(cat, qIndex) {
       const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
       const q = bank[qIndex];
+      const storedOrder = state.optionOrderByCat && state.optionOrderByCat[cat] && state.optionOrderByCat[cat][qIndex];
       const shouldShuffle = state.shuffleCultureSocial && (cat === "culture" || cat === "social");
-      if (!shouldShuffle) {
-        return { ...q, displayOptions: q.options.slice(), displayAnswer: q.answer, mapToOriginal: q.options.map((_, i) => i) };
-      }
-      const indices = q.options.map((_, i) => i);
-      const rand = seededRandom((state.sessionSeed || 1) * 101 + qIndex * 17 + (cat === "culture" ? 3 : 7));
-      for (let i = indices.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
+      let indices;
+      if (Array.isArray(storedOrder) && storedOrder.length === q.options.length) {
+        indices = storedOrder.slice();
+      } else if (!shouldShuffle) {
+        indices = q.options.map((_, i) => i);
+      } else {
+        indices = q.options.map((_, i) => i);
+        const rand = seededRandom((state.sessionSeed || 1) * 101 + qIndex * 17 + (cat === "culture" ? 3 : 7));
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
       }
       return {
         ...q,
@@ -1550,13 +1720,106 @@
       };
     }
 
+    function persistOptionOrder(cat, qIndex, mapToOriginal) {
+      if (!state.optionOrderByCat[cat]) state.optionOrderByCat[cat] = {};
+      state.optionOrderByCat[cat][qIndex] = mapToOriginal.slice();
+    }
+
+    function classifyDistractorError(cat, q, chosenIdx) {
+      if (chosenIdx === undefined || chosenIdx === q.answer) return null;
+      if (cat === "culture") return "culture_transfer";
+      if (cat === "social") return "pragmatic_social";
+      if (cat === "story") return "context_mismatch";
+      if (cat === "poem") return "semantic_contrast";
+      return "tone_minimal_pair";
+    }
+
+    function buildCodeSwitchCard(cat, q, lang = state.lang) {
+      const meaning = q.options[q.answer];
+      if (lang === "id") {
+        return {
+          zhToId: `${q.hanzi} (${q.pinyin}) → "${meaning}"`,
+          idToZh: `"${meaning}" → ${q.pinyin} (${q.hanzi})`,
+          sentence: cat === "vocab"
+            ? `Konteks: Aku memakai "${q.pinyin}" (${q.hanzi}) saat berbicara soal ${q.topic.toLowerCase()}.`
+            : `Konteks (${q.topic}): ${q.pinyin} — ${meaning}`
+        };
+      }
+      return {
+        zhToId: `${q.hanzi} (${q.pinyin}) → "${meaning}"`,
+        idToZh: `"${meaning}" → ${q.pinyin} (${q.hanzi})`,
+        sentence: cat === "vocab"
+          ? `Context: I use "${q.pinyin}" (${q.hanzi}) when talking about ${q.topic.toLowerCase()}.`
+          : `Context (${q.topic}): ${q.pinyin} — ${meaning}`
+      };
+    }
+
     function stopAudio() {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         try { window.speechSynthesis.cancel(); } catch {}
       }
       isSpeaking = false;
+      isPaused = false;
       const btn = document.getElementById("btnListen");
       if (btn) btn.textContent = I18N[state.lang].listenBtn;
+    }
+
+    function pauseOrResumeAudio() {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      if (!isSpeaking) return;
+      try {
+        if (!isPaused && window.speechSynthesis.pause) {
+          window.speechSynthesis.pause();
+          isPaused = true;
+          toast(I18N[state.lang].pauseBtn);
+        } else if (isPaused && window.speechSynthesis.resume) {
+          window.speechSynthesis.resume();
+          isPaused = false;
+          toast(I18N[state.lang].resumeBtn);
+        }
+      } catch {}
+    }
+
+    async function toggleRecordVoice() {
+      const t = I18N[state.lang];
+      if (isRecording && mediaRecorder) {
+        try { mediaRecorder.stop(); } catch {}
+        isRecording = false;
+        renderMainOnly();
+        return;
+      }
+      if (typeof navigator === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        toast(t.recUnavailable);
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+          recordedAudioUrl = URL.createObjectURL(blob);
+          stream.getTracks().forEach(tr => tr.stop());
+          isRecording = false;
+          renderMainOnly();
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        renderMainOnly();
+      } catch {
+        isRecording = false;
+        toast(t.recUnavailable);
+      }
+    }
+
+    function playRecordedVoice() {
+      if (!recordedAudioUrl) return;
+      const audio = new Audio(recordedAudioUrl);
+      audio.play().catch(() => {});
     }
 
     function formatSpeechText(hanzi) {
@@ -1587,6 +1850,7 @@
         if (zhVoice) utter.voice = zhVoice;
         utter.onstart = () => {
           isSpeaking = true;
+          isPaused = false;
           const btn = document.getElementById("btnListen");
           if (btn) btn.textContent = I18N[state.lang].stopListenBtn;
         };
@@ -1630,6 +1894,7 @@
     }
 
     function saveState() {
+      flushMonotonicElapsed();
       try { localStorage.setItem(KEY_STATE, JSON.stringify(state)); } catch {}
     }
 
@@ -1737,14 +2002,20 @@
       const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
       const ans = state.answersByCat[cat] || {};
       const ts = state.answerTimestampsByCat[cat] || {};
+      const orderMap = state.optionOrderByCat[cat] || {};
       const list = [];
       for (let i = 0; i < bank.length; i++) {
         if (ans[i] !== undefined) {
+          const correct = ans[i] === bank[i].answer;
           list.push({
             num: i + 1,
             topic: bank[i].topic || cat,
             pinyin: bank[i].pinyin,
-            correct: ans[i] === bank[i].answer,
+            chosenIdx: ans[i],
+            answerIdx: bank[i].answer,
+            optionOrder: Array.isArray(orderMap[i]) ? orderMap[i] : bank[i].options.map((_, idx) => idx),
+            errorType: correct ? null : classifyDistractorError(cat, bank[i], ans[i]),
+            correct,
             durationSec: typeof ts[i] === "number" ? ts[i] : null
           });
         }
@@ -1837,6 +2108,7 @@
         .slice(0, 3);
 
       const streakInfo = computeLocalStreakAndWeekly(nameFilter);
+      const monotonicSec = Math.round(getMonotonicElapsedMs() / 1000);
 
       const lines = [
         `RINGKASAN PESERTA / PARTICIPANT SUMMARY`,
@@ -1845,6 +2117,7 @@
         `Streak Harian (Lokal): ${streakInfo.streak} hari`,
         `Target Mingguan: ${streakInfo.weeklySessions}/${streakInfo.weeklyTarget} sesi`,
         `Rata-rata Waktu / Soal: ${avgTimeSec} detik`,
+        `Monotonic Elapsed: ${monotonicSec}s (blur=${state.sessionMetadata?.blurCount || 0}, vis=${state.sessionMetadata?.visibilityChangeCount || 0})`,
         `Akurasi per Kategori:`,
         ...cats.map(c => `  - ${byCategory[c].label}: ${byCategory[c].accuracy}% (${byCategory[c].correct}/${byCategory[c].answered} terjawab, ${byCategory[c].pct}% total)`),
         `3 Topik Terlemah: ${weakestTopics.length ? weakestTopics.map(w => `${w.topic} (${w.acc}%)`).join(", ") : "Belum ada data"}`
@@ -1896,7 +2169,7 @@
       const ics = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Mandarin-up04//ReviewScheduler//ID",
+        "PRODID:-//Mandarin-up05//ReviewScheduler//ID",
         "BEGIN:VEVENT",
         `UID:mandarin-review-${Date.now()}@local`,
         `DTSTAMP:${stamp}`,
@@ -1921,21 +2194,25 @@
       const minSec = durations.length ? Math.min(...durations) : 0;
       const avgSec = durations.length ? (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(2) : "0.00";
       const suspiciousFast = durations.filter(d => d < 0.7).length;
+      const meta = state.sessionMetadata || createInitialSessionMetadata(state.sessionSeed);
+      const monotonicSec = Math.round(getMonotonicElapsedMs() / 1000);
       const flags = [];
       if (suspiciousFast >= 3) flags.push("FAST_CLICKS");
-      if ((state.tabSwitchCount || 0) >= 3) flags.push("TAB_SWITCHES");
+      if ((meta.visibilityChangeCount || state.tabSwitchCount || 0) >= 3) flags.push("TAB_SWITCHES");
       if (state.timerEnabled && state.timeLeft <= 2 && stats.answered === stats.total) flags.push("WIRE_SPEEDRUN");
       const verdict = flags.length ? `FLAGGED (${flags.join(",")})` : "VERIFIED_CLEAN";
       const payload = [
-        `RECEIPT_V8.2`,
+        `RECEIPT_V8.3`,
         `USER=${fullName() || "-"}`,
         `CAT=${state.category}`,
         `AGE=${state.ageGroup}`,
         `SCORE=${stats.correct}/${stats.total}`,
         `AVG_SEC=${avgSec}`,
         `MIN_SEC=${minSec}`,
-        `TAB_SWITCH=${state.tabSwitchCount || 0}`,
-        `SEED=${state.sessionSeed}`,
+        `MONO_SEC=${monotonicSec}`,
+        `BLUR=${meta.blurCount || 0}`,
+        `VIS=${meta.visibilityChangeCount || 0}`,
+        `SEED=${meta.seed || state.sessionSeed}`,
         `VERDICT=${verdict}`
       ].join("|");
       let hash = 2166136261;
@@ -2132,6 +2409,18 @@
       detectClientIp();
     }
 
+    function handleMinimalPairModeChange() {
+      state.minimalPairMode = Boolean(document.getElementById("chkMinimalPairMode").checked);
+      saveState();
+      if (state.view === "quiz" || state.completed) renderMainOnly();
+    }
+
+    function handleCodeSwitchModeChange() {
+      state.codeSwitchMode = Boolean(document.getElementById("chkCodeSwitchMode").checked);
+      saveState();
+      if (state.view === "quiz") renderMainOnly();
+    }
+
     function syncControls() {
       const btnStart = document.getElementById("btnStart");
       const btnStop = document.getElementById("btnStopTimer");
@@ -2190,12 +2479,14 @@
       }
       clearPendingAdvance();
       stopIntervalOnly();
+      const seed = Math.floor(Math.random() * 1e9);
       state.ageGroup = normalizeAgeGroup(document.getElementById("ageSelect").value);
       state.category = normalizeCategory(document.getElementById("categorySelect").value);
       state.timerEnabled = document.getElementById("timerMode").value === "on";
       state.secondsPerQuestion = normalizeTotalDuration(document.getElementById("secPerQ").value);
       state.sessionStarted = true;
-      state.sessionSeed = Math.floor(Math.random() * 1e9);
+      state.sessionSeed = seed;
+      state.sessionMetadata = createInitialSessionMetadata(seed);
       state.tabSwitchCount = 0;
       state.lastClearNotice = false;
       state.retryWrongOnly = false;
@@ -2203,6 +2494,7 @@
       state.index = 0;
       state.questionShownAt = Date.now();
       state.answersByCat[state.category] = {};
+      state.optionOrderByCat[state.category] = {};
       state.answerTimestampsByCat[state.category] = {};
       state.timeLeft = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
       state.timerExpired = false;
@@ -2218,11 +2510,13 @@
 
     function recordAttemptToHistory(status = "auto-saved") {
       if (!hasValidName()) return;
+      flushMonotonicElapsed();
       const stats = getStats(state.category);
       const totalSec = getTotalDurationForCategory(state.category, state.secondsPerQuestion);
       const nameVal = fullName();
       const ageLbl = ageGroupLabel(state.ageGroup, state.lang);
       const receipt = buildSpeedrunReceipt();
+      const optionOrder = state.optionOrderByCat[state.category] || {};
       const entry = {
         id: state.recordedAttemptId || Date.now(),
         name: nameVal,
@@ -2231,6 +2525,9 @@
         ageLabel: ageLbl,
         category: state.category,
         categoryLabel: categoryLabel(state.category, state.lang),
+        seed: state.sessionSeed,
+        optionOrder,
+        sessionMetadata: { ...state.sessionMetadata },
         answeredCount: stats.answered,
         answeredDetails: stats.details,
         score: stats.correct,
@@ -2266,6 +2563,7 @@
       const ans = currentAnswers();
       if (ans[state.index] !== undefined) return;
       const prep = getPreparedQuestion(state.category, state.index);
+      persistOptionOrder(state.category, state.index, prep.mapToOriginal);
       const originalIdx = prep.mapToOriginal[idx];
       ans[state.index] = originalIdx;
       state.answersByCat[state.category] = ans;
@@ -2274,6 +2572,14 @@
       const elapsedSec = state.questionShownAt ? Math.max(0.2, (Date.now() - state.questionShownAt) / 1000) : 2.0;
       tsMap[state.index] = Number(elapsedSec.toFixed(1));
       state.answerTimestampsByCat[state.category] = tsMap;
+
+      const t = I18N[state.lang];
+      const isRight = originalIdx === prep.answer;
+      const diagKey = isRight ? null : classifyDistractorError(state.category, prep, originalIdx);
+      const diagLabel = diagKey ? t.diagLabels[diagKey] : "";
+      lastLiveFeedback = isRight
+        ? `${t.ok}. ${prep.exp[state.lang]}`
+        : `${t.bad}. ${t.ansIs} ${prep.options[prep.answer]}. ${state.minimalPairMode ? `${t.auditDiagLbl}: ${diagLabel}. ` : ""}${prep.exp[state.lang]}`;
 
       saveState();
       recordAttemptToHistory("auto-saved");
@@ -2457,6 +2763,10 @@
       const receipt = buildSpeedrunReceipt();
       assert(receipt.digest.length === 8, "speedrun receipt digest");
 
+      assert(Boolean(state.sessionMetadata && typeof state.sessionMetadata.seed === "number"), "sessionMetadata present");
+      assert(classifyDistractorError("vocab", VOCAB_QUESTIONS[0], 1) === "tone_minimal_pair", "distractor diagnostic");
+      assert(Boolean(I18N.id.receiptTitle && I18N.en.receiptTitle), "i18n receipt standardized");
+
       assert(Array.isArray(CHANGE_LOG) && CHANGE_LOG.length > 0, "changelog present");
 
       const passed = checks.filter(c => c.ok).length;
@@ -2492,8 +2802,42 @@
         approvedAt: new Date().toISOString()
       };
       saveSignoff();
-      toast(state.lang === "id" ? "Sign-off rilis tersimpan." : "Release sign-off saved.");
+      toast(I18N[state.lang].signoffSaved);
       renderMainOnly();
+    }
+
+    function buildAnswerAuditHtml(cat, ageKey, t) {
+      const bank = QUESTION_BANKS[cat] || VOCAB_QUESTIONS;
+      const ans = state.answersByCat[cat] || {};
+      const orderMap = state.optionOrderByCat[cat] || {};
+      const rows = bank.map((q, idx) => {
+        const chosenIdx = ans[idx];
+        const answered = chosenIdx !== undefined;
+        const correct = answered && chosenIdx === q.answer;
+        const userText = answered ? q.options[chosenIdx] : "-";
+        const keyText = q.options[q.answer];
+        const diagKey = answered && !correct ? classifyDistractorError(cat, q, chosenIdx) : null;
+        const diagText = diagKey ? t.diagLabels[diagKey] : "-";
+        const orderText = Array.isArray(orderMap[idx]) ? orderMap[idx].join(",") : q.options.map((_, i) => i).join(",");
+        const pedagogy = (q.pedagogy && q.pedagogy[ageKey]) || "";
+        return `
+          <div class="audit-item ${correct ? "ok" : "bad"}">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+              <strong>#${idx + 1} ${q.pinyin} (${q.hanzi})</strong>
+              <span class="badge ${correct ? "ok" : "warn"}">${correct ? t.ok : t.bad}</span>
+            </div>
+            <div style="margin-top:4px;">${t.auditUserPick}: <strong>${userText}</strong> · ${t.auditKeyPick}: <strong>${keyText}</strong></div>
+            <div style="color:var(--muted); font-size:0.82rem; margin-top:2px;">${q.exp[state.lang]}${pedagogy ? ` · ${pedagogy}` : ""}</div>
+            <div style="color:var(--muted); font-size:0.78rem; margin-top:2px;">${t.auditDiagLbl}: ${diagText} · seed=${state.sessionSeed} · optionOrder=[${orderText}]</div>
+          </div>
+        `;
+      }).join("");
+      return `
+        <section class="summary-card" style="text-align:left; margin-top:18px;">
+          <strong>${t.auditTitle}</strong>
+          <div style="display:grid; gap:8px; margin-top:10px;">${rows}</div>
+        </section>
+      `;
     }
 
     function renderMainOnly() {
@@ -2510,35 +2854,33 @@
         pager.innerHTML = "";
         const receipt = buildSpeedrunReceipt();
         const latestSched = reviewSchedule[0];
-        const reviewSummaryText = latestSched
-          ? latestSched.summaryText
-          : `Belum ada jadwal ulasan tersimpan. Klik "Jadwalkan Ulasan" pada kuis untuk membuat ringkasan review.`;
+        const reviewSummaryText = latestSched ? latestSched.summaryText : t.reviewEmptyText;
 
         const schedListHtml = reviewSchedule.length
           ? reviewSchedule.map(item => `
               <div class="history-item">
                 <div>
                   <strong>${item.participant}</strong> · <span class="badge">${item.categoryLabel}</span> · <span class="badge">+${item.daysOffset}d</span><br />
-                  <small style="color:var(--muted);">Jatuh tempo: ${new Date(item.dueDate).toLocaleDateString(state.lang === "id" ? "id-ID" : "en-US")} · Salah: ${item.wrongCount} soal</small>
+                  <small style="color:var(--muted);">${t.reviewDueLbl}: ${new Date(item.dueDate).toLocaleDateString(state.lang === "id" ? "id-ID" : "en-US")} · ${t.reviewWrongLbl}: ${item.wrongCount}</small>
                 </div>
-                <span class="badge ok">${item.weakestTopics.join(", ") || "Stabil"}</span>
+                <span class="badge ok">${item.weakestTopics.join(", ") || t.reviewStableLbl}</span>
               </div>
             `).join("")
-          : `<p style="color:var(--muted);">${state.lang === "id" ? "Belum ada jadwal ulasan." : "No review schedule yet."}</p>`;
+          : `<p style="color:var(--muted);">${t.reviewEmptyList}</p>`;
 
         main.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <h2 style="margin:0;">${t.reviewTitle}</h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn" onclick="switchView('quiz')">${t.backQuiz}</button>
-              <button type="button" class="btn primary" onclick="scheduleReviewForCurrent(1)">+1 Hari</button>
-              <button type="button" class="btn primary" onclick="scheduleReviewForCurrent(3)">+3 Hari</button>
+              <button type="button" class="btn primary" onclick="scheduleReviewForCurrent(1)">+1d</button>
+              <button type="button" class="btn primary" onclick="scheduleReviewForCurrent(3)">+3d</button>
               <button type="button" class="btn" onclick="downloadReviewIcs()">${t.downloadIcs}</button>
             </div>
           </div>
 
           <section class="summary-card">
-            <strong>Ringkasan Review (Dapat Direview &amp; Disalin)</strong>
+            <strong>${t.reviewSummaryHeading}</strong>
             <textarea class="summary-text" id="reviewSummaryArea" readonly>${reviewSummaryText}</textarea>
             <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn" onclick="navigator.clipboard?.writeText(document.getElementById('reviewSummaryArea').value); toast('${t.summaryCopied}')">${t.copyReviewSummary}</button>
@@ -2555,17 +2897,17 @@
             </div>
             <textarea class="summary-text" id="receiptArea" style="min-height:92px;" readonly>${receipt.text}</textarea>
             <div style="margin-top:10px;">
-              <button type="button" class="btn" onclick="navigator.clipboard?.writeText(document.getElementById('receiptArea').value); toast('Receipt disalin')">${t.copyReceipt}</button>
+              <button type="button" class="btn" onclick="navigator.clipboard?.writeText(document.getElementById('receiptArea').value); toast('${t.receiptCopied}')">${t.copyReceipt}</button>
             </div>
           </section>
 
           <section class="summary-card">
             <strong>${t.signoffTitle}</strong>
             <div style="display:grid; gap:8px; margin-top:10px; font-size:0.88rem;">
-              <label><input type="checkbox" id="chkSignLowBw" ${releaseSignoff.lowBandwidthReady ? "checked" : ""} /> Mode hemat data &amp; offline-friendly aktif</label>
-              <label><input type="checkbox" id="chkSignKids" ${releaseSignoff.kidsReadabilityChecked ? "checked" : ""} /> Audio pelan (zh-CN) &amp; bahasa ramah anak terverifikasi</label>
-              <label><input type="checkbox" id="chkSignConsent" ${releaseSignoff.guardianConsentNoteReady ? "checked" : ""} /> Catatan pendampingan guru/orang tua siap</label>
-              <input type="text" id="txtSignReviewer" placeholder="Nama reviewer / koordinator" value="${releaseSignoff.reviewer || ""}" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border);" />
+              <label><input type="checkbox" id="chkSignLowBw" ${releaseSignoff.lowBandwidthReady ? "checked" : ""} /> ${t.signoffLowBw}</label>
+              <label><input type="checkbox" id="chkSignKids" ${releaseSignoff.kidsReadabilityChecked ? "checked" : ""} /> ${t.signoffKids}</label>
+              <label><input type="checkbox" id="chkSignConsent" ${releaseSignoff.guardianConsentNoteReady ? "checked" : ""} /> ${t.signoffConsent}</label>
+              <input type="text" id="txtSignReviewer" placeholder="${t.signoffPlaceholder}" value="${releaseSignoff.reviewer || ""}" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border);" />
               <div>
                 <button type="button" class="btn primary" onclick="saveReleaseSignoffFromUi()">${t.saveSignoff}</button>
                 ${releaseSignoff.approvedAt ? `<small style="margin-left:8px; color:var(--muted);">Approved: ${new Date(releaseSignoff.approvedAt).toLocaleString()}</small>` : ""}
@@ -2591,10 +2933,11 @@
               if (h.status === "stopped") statusBadge = ` · <span class="badge">${t.stoppedTag}</span>`;
               else if (h.status !== "completed") statusBadge = ` · <span class="badge">${t.autoTag}</span>`;
               const recBadge = h.receiptDigest ? ` · <span class="badge">Receipt #${h.receiptDigest}</span>` : "";
+              const seedBadge = typeof h.seed === "number" ? ` · <span class="badge">seed:${h.seed}</span>` : "";
               return `
                 <div class="history-item">
                   <div style="flex:1; min-width:240px;">
-                    <strong>${h.name}</strong> · <span class="badge">${catText}</span> · <span class="badge">${ageText}</span> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span>${statusBadge}${recBadge}<br />
+                    <strong>${h.name}</strong> · <span class="badge">${catText}</span> · <span class="badge">${ageText}</span> · <span style="color:var(--muted); font-size:0.86rem;">${t.ipLbl}: <code>${h.ip || "-"}</code></span>${statusBadge}${recBadge}${seedBadge}<br />
                     <small style="color:var(--muted);">${h.date} · ${h.mode} · ${t.answeredLbl}: ${h.answeredCount ?? details.length} / ${h.total}</small>
                     <div class="answered-pills">${tags}</div>
                   </div>
@@ -2628,7 +2971,7 @@
               </div>
             </div>
             <div class="summary-grid">
-              <div class="summary-box"><strong>${t.streakLbl}:</strong> ${summary.streakInfo.streak} hari</div>
+              <div class="summary-box"><strong>${t.streakLbl}:</strong> ${summary.streakInfo.streak}</div>
               <div class="summary-box"><strong>${t.weeklyLbl}:</strong> ${summary.streakInfo.weeklySessions} / ${summary.streakInfo.weeklyTarget}</div>
               <div class="summary-box"><strong>${t.avgTimeLbl}:</strong> ${summary.avgTimeSec}s</div>
               <div class="summary-box"><strong>${t.weakestLbl}:</strong> ${summary.weakestTopics.length ? summary.weakestTopics.map(w => `${w.topic} (${w.acc}%)`).join(", ") : "-"}</div>
@@ -2712,11 +3055,13 @@
         pager.innerHTML = "";
         const catText = categoryLabel(state.category, state.lang);
         const ageText = ageGroupLabel(state.ageGroup, state.lang);
+        const ageKey = normalizeAgeGroup(state.ageGroup);
         const bannerHtml = state.timerExpired ? `<div class="banner-lock">${t.lockedBanner}</div>` : "";
         const usedQuota = countAttemptsForNameCat(fullName(), state.category);
         const wrongCount = getWrongQuestionIndices(state.category).length;
         const streakInfo = computeLocalStreakAndWeekly(fullName());
         const receipt = buildSpeedrunReceipt();
+        const auditHtml = buildAnswerAuditHtml(state.category, ageKey, t);
         main.innerHTML = `
           ${bannerHtml}
           <div style="text-align:center; padding:12px 0;">
@@ -2731,6 +3076,7 @@
               <button type="button" class="btn" onclick="switchView('history')">${t.goHist}</button>
               <button type="button" class="btn" onclick="startQuiz()">${t.retake}</button>
             </div>
+            ${auditHtml}
           </div>
         `;
         return;
@@ -2744,6 +3090,7 @@
       const letters = ["A", "B", "C", "D", "E"];
       const ageKey = normalizeAgeGroup(state.ageGroup);
       const profile = AGE_PROFILES[ageKey];
+      const codeSwitch = buildCodeSwitchCard(state.category, q, state.lang);
 
       const optsHtml = q.displayOptions.map((opt, idx) => {
         const origIdx = q.mapToOriginal[idx];
@@ -2761,6 +3108,8 @@
         `;
       }).join("");
 
+      const diagKey = answered && chosen !== q.answer ? classifyDistractorError(state.category, q, chosen) : null;
+      const diagBadge = diagKey && state.minimalPairMode ? `<div style="margin-top:6px; font-size:0.82rem; font-weight:700;">${t.auditDiagLbl}: ${t.diagLabels[diagKey]}</div>` : "";
       const expCls = answered ? (chosen === q.answer ? "explain show ok" : "explain show bad") : "explain";
       const expHead = answered && chosen === q.answer
         ? t.ok
@@ -2782,6 +3131,7 @@
             <span class="badge">${catText}</span>
             <span class="badge">${ageText}</span>
             <span class="badge">${profile.vibeLabel[state.lang]}</span>
+            ${state.minimalPairMode ? `<span class="badge">Diag</span>` : ""}
             ${state.retryWrongOnly ? `<span class="badge warn">${t.retryModeBadge}</span>` : ""}
             <span class="badge">5 Choices</span>
             <span class="badge">${usedQuota}/${MAX_ATTEMPTS_PER_NAME}</span>
@@ -2790,8 +3140,18 @@
         <div class="prompt">
           <div class="pinyin-main">${q.pinyin}</div>
           <div class="hanzi-sub">${q.hanzi} · ${profile.promptPrefix[state.category]}${t.prompt[state.category]}</div>
+          ${state.codeSwitchMode ? `
+            <div class="context-card">
+              <div><strong>ZH → ID:</strong> ${codeSwitch.zhToId}</div>
+              <div><strong>ID → ZH:</strong> ${codeSwitch.idToZh}</div>
+              <div style="color:var(--muted); margin-top:4px;">${codeSwitch.sentence}</div>
+            </div>
+          ` : ""}
           <div class="audio-row">
             <button type="button" class="btn" id="btnListen" onclick="speakZhCN('${q.hanzi.replace(/'/g, "\\'")}')">${isSpeaking ? t.stopListenBtn : t.listenBtn}</button>
+            <button type="button" class="btn" id="btnPauseAudio" ${!isSpeaking ? "disabled" : ""} onclick="pauseOrResumeAudio()">${isPaused ? t.resumeBtn : t.pauseBtn}</button>
+            <button type="button" class="btn ${isRecording ? "danger" : ""}" id="btnRecordVoice" onclick="toggleRecordVoice()">${isRecording ? t.stopRecordBtn : t.recordBtn}</button>
+            ${recordedAudioUrl ? `<button type="button" class="btn" onclick="playRecordedVoice()">${t.playRecordBtn}</button>` : ""}
             <select aria-label="Audio speed multiplier" onchange="setAudioSpeedMultiplier(this.value)">
               <option value="0.72" ${state.audioSpeedMultiplier === 0.72 ? "selected" : ""}>Pelan (0.72x)</option>
               <option value="0.85" ${state.audioSpeedMultiplier === 0.85 ? "selected" : ""}>Intonasi Santai (0.85x)</option>
@@ -2806,11 +3166,13 @@
           <div class="pedagogy-note">${profile.pedagogyTag[state.lang]}</div>
         </div>
         <div class="options">${optsHtml}</div>
-        <div class="${expCls}">
+        <div class="${expCls}" aria-live="polite" aria-atomic="true">
           <div style="font-weight:700; margin-bottom:4px;">${expHead}</div>
           <div>${q.exp[state.lang]}</div>
+          ${diagBadge}
           ${pedagogyDetail ? `<div style="margin-top:4px; font-size:0.86rem; color:var(--muted);">${pedagogyDetail}</div>` : ""}
         </div>
+        <div class="sr-only" aria-live="polite" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">${lastLiveFeedback}</div>
         <div class="nav-bar">
           <button type="button" class="btn" ${locked || state.index === 0 ? "disabled" : ""} onclick="moveQuestion(-1)">${t.prev}</button>
           <div style="display:flex; gap:8px;">
@@ -2877,6 +3239,8 @@
       document.getElementById("lblAutoAdvance").textContent = t.autoAdvanceLbl;
       document.getElementById("lblShuffleCultureSocial").textContent = t.shuffleCultureSocialLbl;
       document.getElementById("lblLowData").textContent = t.lowDataLbl;
+      document.getElementById("lblMinimalPairMode").textContent = t.minimalPairLbl;
+      document.getElementById("lblCodeSwitchMode").textContent = t.codeSwitchLbl;
       document.getElementById("timerNote").textContent = t.timerNote;
       document.getElementById("btnStart").textContent = t.start;
       document.getElementById("btnStopTimer").textContent = t.stopTimer;
@@ -2890,6 +3254,8 @@
       document.getElementById("chkAutoAdvance").checked = Boolean(state.autoAdvance);
       document.getElementById("chkShuffleCultureSocial").checked = Boolean(state.shuffleCultureSocial);
       document.getElementById("chkLowData").checked = Boolean(state.lowDataMode);
+      document.getElementById("chkMinimalPairMode").checked = Boolean(state.minimalPairMode);
+      document.getElementById("chkCodeSwitchMode").checked = Boolean(state.codeSwitchMode);
       renderNameValidationUI();
       syncControls();
 
@@ -2907,10 +3273,49 @@
       renderMainOnly();
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && state.sessionStarted && !state.completed) {
-        state.tabSwitchCount = (state.tabSwitchCount || 0) + 1;
+    window.addEventListener("blur", () => {
+      if (state.sessionStarted && !state.completed) {
+        const meta = state.sessionMetadata || createInitialSessionMetadata(state.sessionSeed);
+        meta.blurCount = (meta.blurCount || 0) + 1;
+        state.sessionMetadata = meta;
+        flushMonotonicElapsed();
         saveState();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (state.sessionStarted && !state.completed) {
+        const meta = state.sessionMetadata || createInitialSessionMetadata(state.sessionSeed);
+        if (document.hidden) {
+          state.tabSwitchCount = (state.tabSwitchCount || 0) + 1;
+          meta.visibilityChangeCount = (meta.visibilityChangeCount || 0) + 1;
+          flushMonotonicElapsed();
+        } else {
+          meta.monotonicStartedAt = typeof performance !== "undefined" ? performance.now() : 0;
+        }
+        state.sessionMetadata = meta;
+        saveState();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "quiz" || !state.sessionStarted || state.completed || isQuizLocked()) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      const key = e.key.toLowerCase();
+      const map = { "1": 0, "a": 0, "2": 1, "b": 1, "3": 2, "c": 2, "4": 3, "d": 3, "5": 4, "e": 4 };
+      if (key in map) {
+        e.preventDefault();
+        chooseOption(map[key]);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        moveQuestion(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        moveQuestion(1);
+      } else if (key === "l") {
+        const q = currentQuestions()[state.index];
+        if (q) speakZhCN(q.hanzi);
       }
     });
 
